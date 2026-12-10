@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0B4EA2">
+<meta name="theme-color" content="#16427E">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="노선 안내">
 <title>노선 안내</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -108,9 +112,9 @@ html[data-theme=night] #map.kakao .ov{filter:invert(1) hue-rotate(180deg)}
 h2.sec{margin:6px 4px 0;font-size:14px;font-weight:700;color:var(--sub)}
 .card{padding:14px;background:var(--card);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;gap:10px}
 .card .hd{display:flex;align-items:center;gap:10px}
-.card .tt{flex:1;display:flex;flex-direction:column}
+.card .tt{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
 .card .tt b{font-size:24px;font-weight:900;letter-spacing:-.3px;word-break:keep-all}
-.card .tt span{font-size:13px;color:var(--sub)}
+.card .tt .co{font-size:12px;color:var(--sub)}
 .star{background:none;border:0;font-size:28px;color:var(--line);padding:0 4px}
 .star.on{color:var(--star)}
 .dirs{display:flex;gap:8px;flex-wrap:wrap}
@@ -125,17 +129,27 @@ h2.sec{margin:6px 4px 0;font-size:14px;font-weight:700;color:var(--sub)}
 .empty{padding:30px 10px;text-align:center;color:var(--sub);font-size:15px;line-height:1.6}
 .meta{font-size:12px;color:var(--sub);padding:0 4px}
 
+.a2hs{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--primary);border-radius:14px;padding:10px 8px 10px 14px;margin:0 0 12px}
+.a2hs>div{flex:1;display:flex;flex-direction:column;gap:2px}.a2hs b{font-size:15px}.a2hs span{font-size:12px;color:var(--sub)}
+.a2hs .btn{flex:none;min-height:40px;padding:0 16px;font-size:15px}.a2hs .x{border:0;background:transparent;color:var(--sub);font-size:16px;padding:6px}
+.kakaoGate{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.kakaoGate>div{max-width:360px;display:flex;flex-direction:column;gap:12px;text-align:center}.kakaoGate h2{margin:0;font-size:24px}.kakaoGate p{margin:0;color:var(--sub)}
+.kakaoGate .btn{min-height:56px;font-size:18px}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .badge{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--tabBg);color:var(--text2)}
 .badge.y{background:var(--yellow);color:#13202F}
+.dirbig .dtag{display:inline-block;margin-top:2px;background:#fff;color:var(--primary);border-radius:7px;font-size:16px;font-style:normal;font-weight:900;padding:1px 10px}
+.dirbig.wkend{background:#C2410C}.dirbig.wkend .dtag{color:#C2410C}
+.dirbig .kd{display:inline-block;margin-top:3px;background:#fff;color:var(--primary);border-radius:6px;font-size:11px;font-style:normal;font-weight:900;padding:1px 7px}
 .dirbig{flex:1 1 calc(50% - 4px);min-height:64px;border:0;border-radius:16px;background:var(--primary);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px}
 .dirbig.off{background:var(--tabBg);color:var(--text2)}
 .dirbig b{font-size:22px;font-weight:900}.dirbig span{font-size:12px;opacity:.85}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{min-height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:17px;font-weight:800;padding:6px;word-break:keep-all}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles.w2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{min-height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:17px;font-weight:800;padding:6px;word-break:keep-all;overflow-wrap:anywhere}
 .tiles.r .tile{min-height:50px;font-size:18px}
 .tile.dim{opacity:.45}
-.card.dim .tt,.card.dim .badges{opacity:.5}
+.card.dim .tt{opacity:.5}
 .row2{display:flex;align-items:center;gap:8px}.row2 .sec{flex:1}
 .daysel{display:flex;gap:4px;padding:3px;background:var(--tabBg);border-radius:12px}
 .daysel button{border:0;background:transparent;color:var(--sub);padding:6px 10px;border-radius:9px;font-size:13px;font-weight:800;position:relative}
@@ -173,6 +187,92 @@ h2.sec{margin:6px 4px 0;font-size:14px;font-weight:700;color:var(--sub)}
 .seg button.on{background:var(--primary);color:#fff}
 #toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(19,32,47,.92);color:#fff;padding:12px 18px;border-radius:16px;font-size:16px;font-weight:700;z-index:60;max-width:86%;text-align:center;line-height:1.5}
 #simBadge{position:absolute;left:12px;z-index:11;background:#7C3AED;color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px}
+
+/* ═════════════ 디자인 개편 (Stitch + HUD) ═════════════ */
+:root{
+  --bg:#F4F6FA; --card:#FFFFFF; --border:#CBD5E1; --line:#CBD5E1; --text:#0F172A; --text2:#334155; --sub:#475569;
+  --sign:#16427E; --signSub:#CFE0F7; --primary:#16427E; --onPri:#FFFFFF; --yellow:#F59E0B; --red:#C81E2B; --redSub:#FFE1DE;
+  --curBg:#E9EEF5; --star:#EAB308; --tabBg:#E9EEF5; --route:#16427E; --strong:#334155;
+}
+html[data-theme=night]{
+  --bg:#0B0F16; --card:#151C27; --border:#2C3647; --line:#2C3647; --text:#F1F5F9; --text2:#CBD5E1; --sub:#94A3B8;
+  --sign:#151C27; --signSub:#94A3B8; --primary:#06B6D4; --onPri:#04212A; --yellow:#F59E0B; --red:#C81E2B; --redSub:#FFD5D2;
+  --curBg:#202938; --star:#EAB308; --tabBg:#202938; --route:#22D3EE; --strong:#475569;
+}
+.btn{border-width:2px}
+.btn.pri,.seg button.on,.chips button.on,.tgl.on,.dir.now{color:var(--onPri)}
+/* 노선 찾기 */
+#search .sign{background:transparent;box-shadow:none;padding:0;color:var(--text);border-radius:0}
+#search .sign>.in{border:0;padding:0;gap:10px}
+#search .sign h1{color:var(--text)}
+#search .sign .back{color:var(--text);font-weight:900}
+#search .gear{background:var(--card);border:2px solid var(--line);color:var(--text);width:44px;height:44px}
+#search .sign input{border:2px solid var(--strong);background:var(--card);color:var(--text);min-height:58px;border-radius:16px;font-size:19px}
+#search .sign input::placeholder{color:var(--sub);font-weight:500}
+h2.sec{font-size:16px;color:var(--text)}
+.tile{border:2px solid var(--line);min-height:56px;font-size:19px;font-weight:900;border-radius:14px}
+.card{border:2px solid var(--line);border-radius:16px}
+.dirbig{color:var(--onPri);min-height:62px;border-radius:14px}
+.dirbig.out{background:#DCE6F5;color:#16427E}
+.dirbig.out span{color:#16427E;opacity:.8}
+.dirbig.out .kd{background:#16427E;color:#fff}
+html[data-theme=night] .dirbig.out{background:#123B47;color:#67E8F9}
+html[data-theme=night] .dirbig.out span{color:#67E8F9}
+html[data-theme=night] .dirbig.out .kd{background:#67E8F9;color:#04212A}
+.a2hs .btn.pri{color:var(--onPri)}
+/* 운행·대기 HUD */
+#drive{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none;z-index:10}
+#drive>*{pointer-events:auto}
+#drive>#hudSpace{flex:1;min-height:140px;pointer-events:none}
+#hudTop{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900;color:var(--text);min-height:44px}
+#hudTop .dot{width:11px;height:11px;border-radius:50%;background:#22C55E;flex:none;margin-left:4px}
+#hudTop .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hudTop .pg{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;color:var(--primary);font-variant-numeric:tabular-nums}
+#hudTop .cau{flex:none;background:var(--red);color:#fff;font-size:13px;border-radius:999px;padding:3px 10px}
+#hudTop .bk{flex:none;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;width:44px;height:44px;font-size:24px;font-weight:900;line-height:1}
+html.hud #map,html.hud #fallback{top:var(--mapTop,64px);bottom:var(--mapBot,320px);left:12px;right:12px;border-radius:20px;border:1px solid var(--line);overflow:hidden}
+html.hud #fallback{width:calc(100% - 24px);height:calc(100% - var(--mapTop,64px) - var(--mapBot,320px))}
+#sign.hs{position:static;left:auto;right:auto;top:auto;box-shadow:none;border-radius:20px;padding:14px 16px 12px;text-align:center;background:var(--card);border:1px solid var(--line);color:var(--text)}
+#sign.hs .lb{font-size:15px;font-weight:700;color:var(--primary)}
+#sign.hs .d{font-size:60px;font-weight:900;line-height:1.05;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#sign.hs .d small{font-size:26px;letter-spacing:0;margin-left:2px}
+#sign.hs .n{font-size:26px;font-weight:900;line-height:1.25;margin-top:4px;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.5px}
+#sign.hs .n .nsub{display:block;font-size:16px;font-weight:700;opacity:.8;letter-spacing:0}
+#sign.hs .s{font-size:15px;color:var(--sub);margin-top:4px;line-height:1.45}
+#sign.hs .nx{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:15px;color:var(--sub);font-weight:700}
+#sign.hs .nx b{color:var(--text)}
+#sign.hs.near{background:var(--yellow);border-color:var(--yellow);color:#0F172A}
+#sign.hs.near .lb,#sign.hs.near .s,#sign.hs.near .nx,#sign.hs.near .nx b{color:#0F172A}
+#sign.hs.near .nx{border-color:rgba(15,23,42,.2)}
+#sign.hs.near .d{font-size:70px}
+#sign.hs.miss{background:var(--red);border-color:var(--red);color:#fff}
+#sign.hs.miss .lb,#sign.hs.miss .s,#sign.hs.miss .nx,#sign.hs.miss .nx b{color:#fff}
+#sign.hs.miss .nx{border-color:rgba(255,255,255,.3)}
+#sign.hs.wait{text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+#sign.hs.wait .s{margin:0;font-size:17px;font-weight:700;color:var(--text)}
+#sign.hs.wait .s.det{font-size:15px;font-weight:500;color:var(--sub)}
+html.hud .foot{position:static;left:auto;right:auto;bottom:auto}
+html.hud .foot .btn{min-height:64px;font-size:20px;font-weight:900}
+html.hud .foot .btn small{font-size:12px;font-weight:700}
+.btn.backb{background:var(--card);color:var(--red);border:2px solid var(--red)}
+html.hud .stoplist{position:static;max-height:32vh;box-shadow:none;border:1px solid var(--line);border-radius:20px;padding:6px 12px}
+html.hud .stoplist li{font-size:17px;font-weight:700}
+html.hud #dirChip,html.hud #simBadge{top:calc(var(--mapTop,64px) + 10px)}
+html.hud #simBadge{left:auto;right:22px}
+html.hud #dirChip{left:22px}
+html.hud #followBtn{left:22px;bottom:calc(var(--mapBot,320px) + 10px)}
+#viewBtn{position:absolute;right:22px;bottom:calc(var(--mapBot,320px) + 10px);z-index:9}
+#roadv{position:absolute;top:var(--mapTop,64px);bottom:var(--mapBot,320px);left:12px;right:12px;border-radius:20px;border:1px solid var(--line);background:var(--card);overflow:hidden;z-index:3}
+#roadv .rd{position:absolute;left:6%;right:6%;top:6%;bottom:0;background:var(--tabBg);clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
+#roadv .ln{position:absolute;left:50%;top:8%;bottom:0;width:6px;margin-left:-3px;background:var(--route);border-radius:3px}
+#roadv .st{position:absolute;left:50%;top:16%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--primary);color:var(--onPri);font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;border:4px solid var(--card)}
+#roadv.near .st{background:var(--yellow);color:#0F172A}
+#roadv.miss .st{background:var(--red);color:#fff}
+#roadv .bus{position:absolute;left:50%;width:54px;height:46px;margin:-23px 0 0 -27px;border-radius:12px;background:#F59E0B;border:4px solid var(--card);transition:top .8s linear}
+#roadv .bus:after{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#0F172A}
+.campgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.campgrid .btn{min-height:60px;font-size:20px;font-weight:900;padding:4px}
+.camplb{font-size:15px;font-weight:700;color:var(--sub);padding-left:4px}
 </style>
 </head>
 <body>
@@ -182,12 +282,16 @@ h2.sec{margin:6px 4px 0;font-size:14px;font-weight:700;color:var(--sub)}
 
   <!-- 운행/대기 화면 위 요소 -->
   <div id="drive" class="hidden">
+    <div id="hudTop"></div>
+    <div id="hudSpace"></div>
     <div id="sign" class="sign"></div>
+    <div id="panel"></div>
+    <div id="foot" class="foot"></div>
+    <div id="roadv" class="hidden"></div>
     <div id="dirChip" class="chip-float hidden"></div>
     <div id="simBadge" class="hidden">책상 시험 중</div>
-    <div id="panel"></div>
     <button id="followBtn" class="chip-float hidden" type="button">◎ 내 위치</button>
-    <div id="foot" class="foot"></div>
+    <button id="viewBtn" class="chip-float hidden" type="button">도로 그림</button>
   </div>
 
   <!-- 노선 찾기 -->
@@ -206,7 +310,7 @@ h2.sec{margin:6px 4px 0;font-size:14px;font-weight:700;color:var(--sub)}
 
 <script>
 'use strict';
-var DEMO = {"ok":true,"routes":[{"code":"TEST1","name":"TEST","company":"삼성전자","dir":"출근","start":"","days":"월화수목금토일","campus":"","label":"","stops":[{"id":"T10","name":"라움어린이집","lat":37.0208184286004,"lng":127.095332514547,"radius":80,"caution":false,"desc":"TEST · 퇴근 종점 / 출근 출발","type":"승차"},{"id":"T11","name":"삼익사이버(맞은편)","lat":37.020583484114084,"lng":127.09711943565794,"radius":80,"caution":false,"desc":"TEST · 출근용 맞은편","type":"승차"},{"id":"T12","name":"동광아파트(맞은편)","lat":37.03173921691722,"lng":127.10057023821741,"radius":80,"caution":false,"desc":"TEST · 일부러 안 들름: 다음 정류장에 가면 놓침으로 뜨는지 확인","type":"승차"},{"id":"T13","name":"쌍용자동차 후문(맞은편)","lat":37.03337749906496,"lng":127.09403554521003,"radius":80,"caution":false,"desc":"TEST · 출근용 맞은편","type":"승차"},{"id":"T14","name":"송탄초 입구(맞은편)","lat":37.0423295255882,"lng":127.08821259828112,"radius":80,"caution":false,"desc":"TEST · 멈추지 말고 지나가서 놓침 경고 확인","type":"승차"},{"id":"T15","name":"스타벅스 평택이충DT점(맞은편)","lat":37.052585424751996,"lng":127.07709294363997,"radius":80,"caution":false,"desc":"TEST · 출근용 맞은편 (큰길 건너편)","type":"승차"},{"id":"T02","name":"할리스커피 평택이충DT점","lat":37.0554896265898,"lng":127.074190378189,"radius":80,"caution":false,"desc":"TEST","type":"승차"},{"id":"T03","name":"Racha","lat":37.0593938766679,"lng":127.072682976722,"radius":80,"caution":false,"desc":"TEST","type":"승차"},{"id":"T04","name":"이충미주3차","lat":37.0618083788804,"lng":127.06944890905,"radius":80,"caution":true,"desc":"TEST · 주의 정류장: 600m·300m 두 번 안내되는지 확인","type":"승차"},{"id":"T01","name":"부자관광","lat":37.0530078027895,"lng":127.073094844161,"radius":80,"caution":false,"desc":"TEST · 퇴근 출발 / 출근 종점","type":"승차"}]},{"code":"TEST2","name":"TEST","company":"삼성전자","dir":"퇴근","start":"","days":"월화수목금토일","campus":"","label":"","stops":[{"id":"T01","name":"부자관광","lat":37.0530078027895,"lng":127.073094844161,"radius":80,"caution":false,"desc":"TEST · 퇴근 출발 / 출근 종점","type":"하차"},{"id":"T02","name":"할리스커피 평택이충DT점","lat":37.0554896265898,"lng":127.074190378189,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T03","name":"Racha","lat":37.0593938766679,"lng":127.072682976722,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T04","name":"이충미주3차","lat":37.0618083788804,"lng":127.06944890905,"radius":80,"caution":true,"desc":"TEST · 주의 정류장: 600m·300m 두 번 안내되는지 확인","type":"하차"},{"id":"T05","name":"스타벅스 평택이충DT점","lat":37.0521845561447,"lng":127.077097892761,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T06","name":"송탄초 입구","lat":37.042435105739,"lng":127.08813204645,"radius":80,"caution":false,"desc":"TEST · 멈추지 말고 지나가서 놓침 경고 확인","type":"하차"},{"id":"T07","name":"쌍용자동차 후문","lat":37.0332734252085,"lng":127.094091305717,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T08","name":"동광아파트","lat":37.0317575728865,"lng":127.10051433897,"radius":80,"caution":false,"desc":"TEST · 일부러 안 들름: 다음 정류장에 가면 놓침으로 뜨는지 확인","type":"하차"},{"id":"T09","name":"삼익사이버","lat":37.0207413338159,"lng":127.097016941808,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T10","name":"라움어린이집","lat":37.0208184286004,"lng":127.095332514547,"radius":80,"caution":false,"desc":"TEST · 퇴근 종점 / 출근 출발","type":"하차"}]},{"code":"N006","name":"기산/병점(교대)","company":"삼성전자","dir":"출근","start":"04:40","days":"월화수목금토일","campus":"04:40 P3→P1 복지동 · 토 04:40 P3→P1 복지동 · 일 04:40 P3→P1 복지동 · 12:40 P3→P1 복지동 · 토 12:40 P3→P1 복지동 · 일 12:40 P3→P1 복지동 · 20:40 P3→P1 복지동 · 토 20:40 P3→P1 복지동 · 일 20:40 P3→P1 복지동","label":"","stops":[{"id":"S34666","name":"신동탄 푸르지오(109동 앞 버스정류장)","lat":37.2281095,"lng":127.04614,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34669","name":"행림마을삼성래미안 1차(앞 버스정류장)","lat":37.2228683,"lng":127.05014,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34671","name":"행복마을참누리 1차(앞 버스정류장)","lat":37.219563,"lng":127.051661,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35147","name":"SK뷰파크 2차(맞은편 버스정류장)","lat":37.2164454,"lng":127.051668,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34655","name":"신미주아파트(맞은편 버스정류장)","lat":37.214569,"lng":127.051633,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34657","name":"병점 11단지(앞 버스정류장)","lat":37.2159546,"lng":127.04544,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34659","name":"병점중심상가 지니스 안경점 (구 엔제리너스)","lat":37.2134358,"lng":127.040267,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N007","name":"기산/병점","company":"삼성전자","dir":"출근","start":"06:45","days":"월화수목금토일","campus":"일 06:45 P1 복지동→기술동 · 토 06:50 사무3동→P1 복지동→기술동 · 07:30 P2 주차타워→P1 복지동 · 08:00 P2 주차타워→P1 복지동","label":"","stops":[{"id":"S34666","name":"신동탄 푸르지오(109동 앞 버스정류장)","lat":37.2281095,"lng":127.04614,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34669","name":"행림마을삼성래미안 1차(앞 버스정류장)","lat":37.2228683,"lng":127.05014,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34671","name":"행복마을참누리 1차(앞 버스정류장)","lat":37.219563,"lng":127.051661,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35147","name":"SK뷰파크 2차(맞은편 버스정류장)","lat":37.2164454,"lng":127.051668,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34655","name":"신미주아파트(맞은편 버스정류장)","lat":37.214569,"lng":127.051633,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34657","name":"병점 11단지(앞 버스정류장)","lat":37.2159546,"lng":127.04544,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34659","name":"병점중심상가 지니스 안경점 (구 엔제리너스)","lat":37.2134358,"lng":127.040267,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35712","name":"병점사거리(새서울메디컬 맞은편)","lat":37.208349,"lng":127.03446,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34662","name":"병점 홈플러스","lat":37.2041507,"lng":127.037594,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N008","name":"기산/병점","company":"삼성전자","dir":"퇴근","start":"06:30","days":"월화수목금토일","campus":"06:30 P1 · 토 06:30 P1 · 일 06:30 P1 · 토 12:30 P1→P2 · 14:30 P1 · 토 14:30 P1 · 일 14:30 P1 · 16:00 P1→P2 · 16:30 P3 · 토 17:30 P1 · 일 17:30 P1→P2 · 19:00 P1 · 19:30 P3 · 19:30 P1 · 19:45 P1→P2 · 20:00 P1 · 20:40 P1→P2 · 22:30 P1 · 토 22:30 P1 · 일 22:30 P1","label":"","stops":[{"id":"S34663","name":"병점홈플러스(맞은편)","lat":37.2038065,"lng":127.038164,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35713","name":"병점역사거리","lat":37.208822,"lng":127.03441,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34661","name":"병점중심상가 지니스 안경점(맞은편)","lat":37.2132375,"lng":127.040399,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34658","name":"병점 11단지(맞은편 버스정류장)","lat":37.2154907,"lng":127.045034,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34656","name":"안화주공7단지(버스정류장)","lat":37.2144348,"lng":127.049407,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35148","name":"SK뷰파크 2차(정문앞 버스정류장)","lat":37.2169634,"lng":127.051769,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34672","name":"행복마을참누리 2차(앞 버스정류장)","lat":37.2197071,"lng":127.051954,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34670","name":"행림마을삼성래미안 2차(201동 앞)","lat":37.2229718,"lng":127.050359,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34668","name":"신동탄 푸르지오(맞은편 버스정류장)","lat":37.2280936,"lng":127.046447,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N009","name":"기산동","company":"삼성전자","dir":"퇴근","start":"17:30","days":"월화수목금","campus":"17:30 P1 · 17:30 P3 · 18:00 P3 · 18:00 P1","label":"","stops":[{"id":"S34658","name":"병점 11단지(맞은편 버스정류장)","lat":37.2154907,"lng":127.045034,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34656","name":"안화주공7단지(버스정류장)","lat":37.2144348,"lng":127.049407,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35148","name":"SK뷰파크 2차(정문앞 버스정류장)","lat":37.2169634,"lng":127.051769,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34672","name":"행복마을참누리 2차(앞 버스정류장)","lat":37.2197071,"lng":127.051954,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34670","name":"행림마을삼성래미안 2차(201동 앞)","lat":37.2229718,"lng":127.050359,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34668","name":"신동탄 푸르지오(맞은편 버스정류장)","lat":37.2280936,"lng":127.046447,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N084","name":"수원A","company":"삼성전자","dir":"퇴근","start":"16:25","days":"월화수목금토","campus":"16:25 P1→P2 · 토 17:30 P1","label":"","stops":[{"id":"S34418","name":"호매실14단지(장애인복지센터 맞은편)","lat":37.2628664,"lng":126.957538,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34416","name":"호매실 7단지(703동 앞 버스정류장)","lat":37.2676622,"lng":126.941642,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34805","name":"호매실 6단지(602동 앞)","lat":37.2684808,"lng":126.939006,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S37832","name":"호매실 5단지(상촌성당 맞은편)","lat":37.273105,"lng":126.938145,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35700","name":"서수원홈플러스(앞 버스정류장)","lat":37.2747167,"lng":126.955587,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35698","name":"구운동주민센터(맞은편 버스정류장)","lat":37.2742325,"lng":126.970546,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34871","name":"웃거리 버스정류장(세븐일레븐 앞)","lat":37.2770793,"lng":126.978875,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43893","name":"서수원버스터미널(이마트 맞은편 버스정류장)","lat":37.283306,"lng":126.970751,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N085","name":"수원B-2","company":"삼성전자","dir":"출근","start":"06:20","days":"월화수목금","campus":"06:20 P2 주차타워→P1 복지동","label":"","stops":[{"id":"S45203","name":"수원역푸르지오자이아파트(140동 앞 정류장)","lat":37.2735446,"lng":126.996583,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S42602","name":"화서1동행정복지센터","lat":37.2763107,"lng":126.994982,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34420","name":"화서역(주공5단지 앞 버스정류장)","lat":37.2841247,"lng":126.990434,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46995","name":"꽃뫼노을마을풍림아파트(버스정류장)","lat":37.2883886,"lng":126.987606,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35300","name":"청솔마을6단지(앞 버스정류장)","lat":37.2934564,"lng":126.983139,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34421","name":"비단마을(앞 버스정류장)","lat":37.2977177,"lng":126.97934,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35344","name":"경기체육고등학교(앞 버스정류장)","lat":37.303056,"lng":126.977556,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34422","name":"성균관대역(맥도날드 앞 버스정류장)","lat":37.2984797,"lng":126.971385,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N086","name":"수원C","company":"삼성전자","dir":"출근","start":"07:00","days":"월화수목금","campus":"07:00 P2 주차타워→P1 복지동","label":"","stops":[{"id":"S47833","name":"경희수원한방병원(앞 버스정류장)","lat":37.3040019,"lng":127.004957,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35694","name":"수원종합운동장","lat":37.2994399,"lng":127.011684,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35695","name":"수원교육지원청(버스정류장)","lat":37.2914285,"lng":127.020265,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35696","name":"우만주공4단지","lat":37.2922372,"lng":127.030889,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N087","name":"수원C","company":"삼성전자","dir":"퇴근","start":"17:40","days":"월화수목금","campus":"17:40 P3","label":"","stops":[{"id":"S35951","name":"우만주공4단지 맞은편","lat":37.292449,"lng":127.030452,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35952","name":"수원교육지원청","lat":37.2920638,"lng":127.019857,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35953","name":"수원종합운동장 맞은편","lat":37.3010889,"lng":127.010309,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35954","name":"경기일보 맞은편","lat":37.3036865,"lng":127.006096,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36322","name":"동신아파트 1차","lat":37.3025895,"lng":126.994143,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35955","name":"정자신호아파트 맞은편","lat":37.3028843,"lng":126.990452,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N089","name":"수원D","company":"삼성전자","dir":"출근","start":"05:40","days":"월화수목금토","campus":"05:40 사무3동 · 06:00 P1 복지동→기술동 · 06:20 P2 주차타워→P1 복지동 · 토 06:40 사무3동→P1 복지동→기술동 · 06:50 P2 주차타워→P1 복지동","label":"","stops":[{"id":"S45438","name":"인계파밀리에아파트(102동 앞 버스정류장)","lat":37.2696319,"lng":127.02267,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34423","name":"남문 녹산문고","lat":37.2751204,"lng":127.018888,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34425","name":"성빈센트병원(강남여성병원","lat":37.276777,"lng":127.027133,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S48595","name":"선경1차아파트(앞 버스정류장)","lat":37.2768187,"lng":127.036611,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34429","name":"아주대삼거리(초이스병원)","lat":37.2741577,"lng":127.045094,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35173","name":"광교호반베르디움(맞은편 남부경찰서 버스정류장)","lat":37.2720629,"lng":127.055539,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34448","name":"원천홈플러스(맞은편 버스정류장)","lat":37.2694375,"lng":127.062381,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N090","name":"수원D","company":"삼성전자","dir":"퇴근","start":"12:30","days":"월화수목금토일","campus":"토 12:30 P3→P1 · 17:20 P3 · 일 17:30 P3→P1 · 19:20 P1","label":"","stops":[{"id":"S34449","name":"원천홈플러스","lat":37.2696985,"lng":127.062809,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40735","name":"광교호반베르디움(1006동 앞 버스정류장)","lat":37.2716924,"lng":127.057715,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34430","name":"법원사거리","lat":37.2739249,"lng":127.047231,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36457","name":"아주대삼거리(지니초밥 앞 정류장)","lat":37.2756705,"lng":127.04156,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34428","name":"동수원병원","lat":37.2776256,"lng":127.03514,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34426","name":"성빈센트병원","lat":37.2772492,"lng":127.02741,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S45129","name":"못골종합시장(버스정류장)","lat":37.2754349,"lng":127.021332,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34424","name":"남문","lat":37.2753272,"lng":127.018573,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S45443","name":"매교역푸르지오SK뷰(107동 앞 버스정류장)","lat":37.2694247,"lng":127.022706,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N092","name":"수원E","company":"삼성전자","dir":"퇴근","start":"18:35","days":"월화수목금","campus":"18:35 P2→P1","label":"","stops":[{"id":"S35261","name":"신동래미안마크원2단지(201동 맞은편)","lat":37.2481957,"lng":127.047068,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35262","name":"신동단독주택단지","lat":37.2502197,"lng":127.043939,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35263","name":"매탄주공그린빌4단지","lat":37.2548957,"lng":127.045179,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35264","name":"매탄두산위브하늘채","lat":37.25963,"lng":127.040853,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36461","name":"수원시청역10번출구(밸류하이엔드호텔)","lat":37.2611953,"lng":127.034529,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35265","name":"수원올림픽공원(수원시청)","lat":37.262891,"lng":127.027974,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35266","name":"솔밭사거리(태장면고개)","lat":37.264715,"lng":127.019838,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35267","name":"힐스테이트푸르지오(201동 앞 버스정류장)","lat":37.2660247,"lng":127.013511,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S45444","name":"힐스테이트푸르지오수원아파트(버스정류장)","lat":37.2677956,"lng":127.009859,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N093","name":"수원E-1","company":"삼성전자","dir":"출근","start":"06:00","days":"월화수목금","campus":"06:00 P2 주차타워→P1 복지동→기술동","label":"","stops":[{"id":"S45439","name":"힐스테이트푸르지오수원(104동 맞은편 버스정류장)","lat":37.2671783,"lng":127.010411,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34441","name":"매교역 4번출구","lat":37.2655604,"lng":127.015061,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35186","name":"솔밭사거리(버스정류장)","lat":37.2645551,"lng":127.019827,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N094","name":"수원F","company":"삼성전자","dir":"출근","start":"06:30","days":"월화수목금토","campus":"06:30 P1 복지동 · 토 06:50 사무3동→P1 복지동→기술동 · 07:00 P2 주차타워→P1 복지동","label":"","stops":[{"id":"S40727","name":"수원청소년문화센터","lat":37.2737575,"lng":127.036376,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40728","name":"인계래미안노블클래스(202동 앞 버스정류장)","lat":37.2688181,"lng":127.034465,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40729","name":"인계사거리(버스정류장)","lat":37.2671893,"lng":127.026482,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S36046","name":"KT 남수원지사(버스정류장)","lat":37.2612519,"lng":127.024192,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40730","name":"수원버스터미널(삼성디지털프라자 앞)","lat":37.2522424,"lng":127.019624,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N095","name":"수원G","company":"삼성전자","dir":"출근","start":"06:20","days":"월화수목금","campus":"06:20 P1 복지동 · 07:00 사무3동","label":"","stops":[{"id":"S41160","name":"권선자이E편한세상아파트(106동 앞)","lat":37.2538263,"lng":127.028667,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34447","name":"수원아이파크시티9단지(앞 버스정류장)","lat":37.247402,"lng":127.028222,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34435","name":"순복음교회","lat":37.2456519,"lng":127.035922,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S44560","name":"영통아이파크캐슬2단지(108동 버스정류장)","lat":37.2446049,"lng":127.041464,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34437","name":"신동래미안마크원2단지(맞은편 버스정류장)","lat":37.244941,"lng":127.046164,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S45637","name":"영통아이파크캐슬1단지(104동 앞 버스정류장)","lat":37.2418819,"lng":127.046281,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35146","name":"박지성 축구센터","lat":37.2374445,"lng":127.045732,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46146","name":"망포고삼거리(기산동 방면 버스정류장)","lat":37.2346468,"lng":127.045674,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N096","name":"수원G","company":"삼성전자","dir":"퇴근","start":"18:30","days":"월화수목금","campus":"18:30 P1→P2","label":"","stops":[{"id":"S46158","name":"망포고.영통푸르지오(앞 버스정류장)","lat":37.2350881,"lng":127.046034,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35183","name":"박지성삼거리(일산건영휴먼빌)","lat":37.2373272,"lng":127.046126,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36190","name":"힐스테이트영통","lat":37.2421385,"lng":127.046788,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34438","name":"신동 래미안마크원2단지(210동 앞)","lat":37.2454322,"lng":127.046015,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35095","name":"래미안마크원1단지","lat":37.2450013,"lng":127.041487,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34436","name":"순복음교회 맞은편","lat":37.2460978,"lng":127.036157,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36048","name":"선일초등학교","lat":37.247618,"lng":127.029327,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S41161","name":"권선자이E편한세상아파트","lat":37.2526032,"lng":127.028371,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N097","name":"수원H","company":"삼성전자","dir":"출근","start":"06:20","days":"월화수목금토","campus":"06:20 P1 복지동 · 토 06:40 사무3동→P1 복지동→기술동","label":"","stops":[{"id":"S44501","name":"매탄주공4단지.매탄1동주민센터(버스정류장)","lat":37.2689464,"lng":127.041884,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34432","name":"매탄주공4단지(국민은행 맞은편)","lat":37.2673113,"lng":127.041127,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S36274","name":"효원공원 정문","lat":37.2639419,"lng":127.039626,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34433","name":"경기도재난안전본부(맞은편 버스정류장)","lat":37.2556106,"lng":127.036102,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S36275","name":"남수원중학교","lat":37.2511398,"lng":127.034153,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35041","name":"아이파크시티2단지(앞 버스정류장)","lat":37.2451779,"lng":127.031335,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35042","name":"아이파크시티4단지(앞 버스정류장)","lat":37.241,"lng":127.028355,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35043","name":"한솔아파트(맞은편 버스정류장)","lat":37.236259,"lng":127.025139,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N098","name":"수원H","company":"삼성전자","dir":"퇴근","start":"16:00","days":"월화수목금토","campus":"16:00 P1→P2 · 17:30 P3 · 토 17:30 P1 · 18:30 P1","label":"","stops":[{"id":"S34774","name":"한솔아파트(105동 앞 버스정류장)","lat":37.2365088,"lng":127.026235,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35727","name":"아이파크4단지(고렴공원 앞 버스정류장)","lat":37.2406914,"lng":127.028679,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35726","name":"곡반중학교 버스정류장","lat":37.2450764,"lng":127.031828,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34439","name":"권선동 대원아파트","lat":37.2479233,"lng":127.03321,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36276","name":"남수원중학교(맞은편 버스정류장)","lat":37.251705,"lng":127.034838,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34434","name":"경기도소방재난본부","lat":37.2544055,"lng":127.035986,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36678","name":"경기도문화의전당(매탄중학교)","lat":37.2614192,"lng":127.038974,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36459","name":"삼성1차아파트","lat":37.2660701,"lng":127.040991,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S44504","name":"삼성2차아파트","lat":37.2696715,"lng":127.042572,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N099","name":"수원I","company":"삼성전자","dir":"출근","start":"06:50","days":"토","campus":"토 06:50 사무3동→P1 복지동→기술동","label":"","stops":[{"id":"S34681","name":"상현역 3번출구(앞 버스정류장)","lat":37.2969065,"lng":127.068987,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S51049","name":"광교호수마을휴먼시아32단지(3201동 앞 버스정류장)","lat":37.2921507,"lng":127.066008,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34678","name":"산의초등학교(센트럴타운 6009동 맞은편)","lat":37.2900936,"lng":127.058307,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35706","name":"광교청소년수련관(맞은편 횡단보도)","lat":37.2866331,"lng":127.054777,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S43912","name":"광교중앙역(써밋플레이스)","lat":37.2902598,"lng":127.049457,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34674","name":"광교호반가든하임아파트(앞 버스정류장)","lat":37.3053862,"lng":127.048906,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35707","name":"광교역(1번출구 버스정류장)","lat":37.29991,"lng":127.043697,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N100","name":"수원I","company":"삼성전자","dir":"퇴근","start":"17:30","days":"월화수목금토","campus":"토 17:30 P3→P1 · 20:20 P1→P2","label":"","stops":[{"id":"S43910","name":"광교호수마을휴먼시아32단지(3210동 앞 버스정류장)","lat":37.294188,"lng":127.068218,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34679","name":"산의초등학교(센트럴타운 6009동 맞은편)","lat":37.2899495,"lng":127.058163,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43911","name":"광교청소년수련관","lat":37.2866083,"lng":127.054763,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43912","name":"광교중앙역(써밋플레이스)","lat":37.2902598,"lng":127.049457,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43913","name":"광교호반가든하임","lat":37.305429,"lng":127.048863,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43914","name":"광교역(에코푸르지오시티)","lat":37.2999122,"lng":127.043694,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N101","name":"수원I-2","company":"삼성전자","dir":"퇴근","start":"17:10","days":"월화수목금","campus":"17:10 P1 · 18:20 P1→P2","label":"","stops":[{"id":"S44543","name":"광교역 (에코푸르지오시티)","lat":37.3000134,"lng":127.044055,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S44544","name":"광교호반가든하임(맞은편 버스정류장)","lat":37.3052151,"lng":127.048773,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S44545","name":"광교고등학교","lat":37.2899152,"lng":127.049383,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N102","name":"수원J","company":"삼성전자","dir":"출근","start":"05:45","days":"월화수목금","campus":"05:45 P1 복지동→기술동","label":"","stops":[{"id":"S42603","name":"광교힐스테이트레이크오피스텔","lat":37.2875482,"lng":127.062621,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46148","name":"광교갤러리아백화점(맞은편 버스정류장)","lat":37.2844516,"lng":127.056851,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40978","name":"광교중흥S클래스(105동 앞)","lat":37.2811256,"lng":127.059109,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40731","name":"광교에일린의뜰","lat":37.2789267,"lng":127.059863,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40732","name":"광교아이파크아파트(맞은편 버스정류장)","lat":37.2748854,"lng":127.06013,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S44502","name":"호반마을휴먼시아20단지(2001동 버스정류장)","lat":37.2761789,"lng":127.067562,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S45836","name":"이씨티 서브웨이(앞 버스정류장)","lat":37.2761314,"lng":127.071719,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34452","name":"흥덕중학교(u타워)","lat":37.2756733,"lng":127.080004,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40734","name":"도로교통공단 경기지부","lat":37.2724891,"lng":127.081877,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40733","name":"잔다리마을(맞은편 버스정류장)","lat":37.2712947,"lng":127.088878,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46902","name":"렉서스 용인광교전시장","lat":37.2700815,"lng":127.096236,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N103","name":"수원J","company":"삼성전자","dir":"퇴근","start":"16:20","days":"월화수목금","campus":"16:20 P2→P1 · 17:10 P3","label":"","stops":[{"id":"S40743","name":"수원IC(두진아파트)","lat":37.2700163,"lng":127.098888,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40740","name":"잔다리마을","lat":37.2718261,"lng":127.089202,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43854","name":"신동아파밀리에","lat":37.2699737,"lng":127.084,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S37164","name":"도로교통공단 경기지부(흥덕마을12단지)","lat":37.2711125,"lng":127.082282,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34453","name":"흥덕중학교","lat":37.2759689,"lng":127.079293,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34451","name":"흥덕이마트(맞은편 버스정류장)","lat":37.2763068,"lng":127.07221,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S45844","name":"호반마을휴먼시아20단지(2001동 맞은편 버스정류장)","lat":37.2758844,"lng":127.066544,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40732","name":"광교아이파크아파트(맞은편 버스정류장)","lat":37.2748854,"lng":127.06013,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40742","name":"광교에일린의뜰","lat":37.2789266,"lng":127.060145,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40979","name":"광교중흥S클래스아파트","lat":37.281085,"lng":127.059365,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43860","name":"광교갤러리아백화점","lat":37.2841178,"lng":127.057612,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S42617","name":"광교더샵레이크파크오피스텔","lat":37.2873726,"lng":127.06248,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N105","name":"수원K","company":"삼성전자","dir":"퇴근","start":"17:40","days":"월화수목금일","campus":"일 17:40 P1→P2 · 18:30 P1→P2 · 20:30 P1→P2","label":"","stops":[{"id":"S35871","name":"살구골7단지","lat":37.2476111,"lng":127.068026,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34459","name":"영통역(홈플러스)","lat":37.252053,"lng":127.072257,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34457","name":"청명마을(맞은편 육교밑)","lat":37.2577599,"lng":127.077685,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34455","name":"황골마을벽산풍림(버스정류장)","lat":37.2662535,"lng":127.082446,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N106","name":"수원L","company":"삼성전자","dir":"퇴근","start":"16:15","days":"월화수목금","campus":"16:15 P1→P2 · 16:30 P1 · 17:20 P3 · 17:30 P1 · 17:40 P1 · 18:00 P1 · 18:15 P3 · 18:30 P1 · 19:00 P1 · 19:30 P3 · 20:00 P1 · 21:00 P1→P2 · 23:00 P1→P2","label":"","stops":[{"id":"S34473","name":"신영통타이어뱅크(맞은편)","lat":37.2329123,"lng":127.064807,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34471","name":"신영통현대아파트(맞은편)","lat":37.2355311,"lng":127.062454,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36460","name":"태안농협 망포지점","lat":37.2373888,"lng":127.059441,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34469","name":"올리브영 수원망포점(맞은편)","lat":37.2388162,"lng":127.056473,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34466","name":"망포오일뱅크(맞은편)","lat":37.2427205,"lng":127.055484,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34467","name":"망포역 1번출구","lat":37.2456677,"lng":127.058436,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34463","name":"벽적골8단지(진아유치원)","lat":37.2485156,"lng":127.061651,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34461","name":"신나무실5단지(소망프라자)","lat":37.2522032,"lng":127.06581,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N107","name":"수원L-1","company":"삼성전자","dir":"출근","start":"05:35","days":"월화수목금","campus":"05:35 P1 복지동→기술동 · 06:30 P2 주차타워→P1 복지동 · 06:50 사무3동","label":"","stops":[{"id":"S34460","name":"신나무실5단지(소망프라자)","lat":37.2524488,"lng":127.065681,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S49883","name":"벽적골주공8단지아파트(840동 앞 버스정류장)","lat":37.2497361,"lng":127.062494,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34464","name":"망포역 3번출구","lat":37.2444976,"lng":127.055908,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N108","name":"수원L-2","company":"삼성전자","dir":"출근","start":"05:50","days":"월화수목금","campus":"05:50 P2 주차타워→P1 복지동→기술동 · 06:30 P1 복지동→기술동 · 06:40 P2 주차타워→P1 복지동","label":"","stops":[{"id":"S34465","name":"새마을금고 망포지점","lat":37.2422746,"lng":127.0551,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34468","name":"올리브영 수원망포점","lat":37.238733,"lng":127.05616,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34470","name":"신영통현대아파트(신한은행 앞)","lat":37.2353601,"lng":127.062133,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34472","name":"신영통타이어뱅크","lat":37.2335684,"lng":127.063757,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N109","name":"수원M","company":"삼성전자","dir":"출근","start":"06:20","days":"월화수목금일","campus":"06:20 P2 주차타워→P1 복지동 · 06:50 사무3동 · 일 06:50 사무3동→P1 복지동→기술동","label":"","stops":[{"id":"S36299","name":"영통e편한세상 (101동 앞 버스정류장)","lat":37.246314,"lng":127.067298,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34873","name":"영일초등학교(맞은편 버스정류장)","lat":37.2470447,"lng":127.073473,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34579","name":"서천아이파크2차(맞은편 버스정류장)","lat":37.2412047,"lng":127.0754,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34577","name":"서천마을휴먼시아2단지(202동 버스정류장)","lat":37.237197,"lng":127.072055,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34574","name":"서천마을3단지(301동 앞 버스정류장)","lat":37.2350377,"lng":127.070649,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34573","name":"IT마을사거리(오일뱅크 앞)","lat":37.2237565,"lng":127.074498,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34570","name":"동탄한림대병원(중앙버스정류장)","lat":37.217366,"lng":127.077739,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N110","name":"수원M","company":"삼성전자","dir":"퇴근","start":"17:25","days":"월화수목금토일","campus":"17:25 P2→P1 · 토 17:30 P3→P1 · 일 17:30 P3→P1","label":"","stops":[{"id":"S34571","name":"동탄한림대병원","lat":37.2173658,"lng":127.078055,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34572","name":"IT마을사거리","lat":37.2245878,"lng":127.074389,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34575","name":"서천마을휴먼시아3단지","lat":37.2349835,"lng":127.070987,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43921","name":"서천마을휴먼시아2단지","lat":37.2371383,"lng":127.072499,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34578","name":"서천2차아이파크아파트","lat":37.2412225,"lng":127.075735,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34580","name":"영일초등학교","lat":37.2473377,"lng":127.073163,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N161","name":"평택H","company":"삼성전자","dir":"출근","start":"05:40","days":"월화수목금","campus":"05:40 P1 복지동→P2 주차타워 · 06:35 P1 복지동 · 07:50 P1 복지동→P2 주차타워 · 09:00 P1 복지동→P2 주차타워","label":"","stops":[{"id":"S34534","name":"송탄중앙의원(송탄시장 버스정류장)","lat":37.0806586,"lng":127.055298,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34536","name":"복창육교(아이비클럽 버스정류장)","lat":37.0727721,"lng":127.054913,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35230","name":"해병대전우회(서정동지하차도입구 버스정류장)","lat":37.0660122,"lng":127.054191,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46155","name":"갈평입구(버스정류장)","lat":37.0590944,"lng":127.053649,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34540","name":"이충동 한양아파트(미리내클리닉의원 앞 버스정류장)","lat":37.0516415,"lng":127.055926,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S51369","name":"PMC박병원 송탄순복음교회(사이 앞 버스정류장)","lat":37.0478199,"lng":127.058006,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N162","name":"평택H","company":"삼성전자","dir":"출근","start":"06:45","days":"토","campus":"토 06:45 P1 복지동→P2 주차타워 · 토 06:55 P1 복지동→P2 주차타워 · 토 07:00 P1 복지동→P2 주차타워","label":"","stops":[{"id":"S34534","name":"송탄중앙의원(송탄시장 버스정류장)","lat":37.0806586,"lng":127.055298,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34536","name":"복창육교(아이비클럽 버스정류장)","lat":37.0727721,"lng":127.054913,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35230","name":"해병대전우회(서정동지하차도입구 버스정류장)","lat":37.0660122,"lng":127.054191,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46155","name":"갈평입구(버스정류장)","lat":37.0590944,"lng":127.053649,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34538","name":"서정리역(1번출구 방면 GS25 맞은편 버스정류장)","lat":37.0567111,"lng":127.053628,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34540","name":"이충동 한양아파트(미리내클리닉의원 앞 버스정류장)","lat":37.0516415,"lng":127.055926,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S51369","name":"PMC박병원 송탄순복음교회(사이 앞 버스정류장)","lat":37.0478199,"lng":127.058006,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N163","name":"평택H","company":"삼성전자","dir":"퇴근","start":"16:05","days":"월화수목금토","campus":"16:05 P1 · 16:25 P1 · 16:45 P2 · 토 17:10 P2 · 토 17:20 P2 · 17:30 주차동 · 토 17:30 P1 · 17:45 주차동 · 19:50 P2 · 20:40 P2","label":"","stops":[{"id":"S51371","name":"PMC박병원 송탄순복음교회(사이 맞은편 버스정류장)","lat":37.0479009,"lng":127.058236,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43966","name":"이충동 한양아파트(GS25 앞)","lat":37.051709,"lng":127.05614,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43967","name":"평택중앙동우체국 앞","lat":37.0566628,"lng":127.055834,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36327","name":"갈평입구(GS25 앞 버스정류장)","lat":37.0604437,"lng":127.05374,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S37538","name":"서정동 고려철강(앞 버스정류장)","lat":37.0648926,"lng":127.054241,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34537","name":"복창육교(아이비클럽 맞은편 버스정류장)","lat":37.0728351,"lng":127.055095,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34535","name":"송탄시장(버스정류장)","lat":37.0813768,"lng":127.056052,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N164","name":"평택H(공용)","company":"삼성전자","dir":"출근","start":"06:50","days":"월화수목금","campus":"06:50 주차동 · 07:05 주차동","label":"","stops":[{"id":"S34534","name":"송탄중앙의원(송탄시장 버스정류장)","lat":37.0806586,"lng":127.055298,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34536","name":"복창육교(아이비클럽 버스정류장)","lat":37.0727721,"lng":127.054913,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35230","name":"해병대전우회(서정동지하차도입구 버스정류장)","lat":37.0660122,"lng":127.054191,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46155","name":"갈평입구(버스정류장)","lat":37.0590944,"lng":127.053649,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34540","name":"이충동 한양아파트(미리내클리닉의원 앞 버스정류장)","lat":37.0516415,"lng":127.055926,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S51369","name":"PMC박병원 송탄순복음교회(사이 앞 버스정류장)","lat":37.0478199,"lng":127.058006,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N165","name":"평택H(임직원 전용)","company":"삼성전자","dir":"출근","start":"06:55","days":"월화수목금","campus":"06:55 P2 주차타워","label":"","stops":[{"id":"S34534","name":"송탄중앙의원(송탄시장 버스정류장)","lat":37.0806586,"lng":127.055298,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34536","name":"복창육교(아이비클럽 버스정류장)","lat":37.0727721,"lng":127.054913,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35230","name":"해병대전우회(서정동지하차도입구 버스정류장)","lat":37.0660122,"lng":127.054191,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46155","name":"갈평입구(버스정류장)","lat":37.0590944,"lng":127.053649,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34540","name":"이충동 한양아파트(미리내클리닉의원 앞 버스정류장)","lat":37.0516415,"lng":127.055926,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S51369","name":"PMC박병원 송탄순복음교회(사이 앞 버스정류장)","lat":37.0478199,"lng":127.058006,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N168","name":"평택H-1(공용)","company":"삼성전자","dir":"출근","start":"07:10","days":"월화수목금","campus":"07:10 주차동","label":"","stops":[{"id":"S34540","name":"이충동 한양아파트(미리내클리닉의원 앞 버스정류장)","lat":37.0516415,"lng":127.055926,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N169","name":"평택I","company":"삼성전자","dir":"퇴근","start":"15:45","days":"월화수목금","campus":"15:45 P1 · 16:20 P2 · 17:30 P2 · 18:30 P2 · 18:30 P1 · 20:40 P2","label":"","stops":[{"id":"S46059","name":"평택고덕어울림스퀘어아파트(804동 앞 버스정류장)","lat":37.0444289,"lng":127.043952,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S37528","name":"고덕자연앤자이아파트(701동 앞 버스정류장)","lat":37.0517673,"lng":127.046261,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35358","name":"평택고용복지플러스센터(앞 버스정류장)","lat":37.0532028,"lng":127.060107,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34553","name":"반지마을주공3단지아파트(311동 맞은편 버스정류장)","lat":37.0564003,"lng":127.066776,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34551","name":"반지마을주공1단지아파트(104동 맞은편 버스정류장)","lat":37.0614032,"lng":127.071278,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34549","name":"평택시 평생학습센터 (맞은편 버스정류장)","lat":37.0648202,"lng":127.067956,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34547","name":"라온중고사거리(노브랜드 맞은편 버스정류장)","lat":37.069627,"lng":127.064533,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34545","name":"지산건영아파트(109동 맞은편)","lat":37.0756863,"lng":127.065269,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34543","name":"삼익아파트(106동 맞은편 버스정류장)","lat":37.0816687,"lng":127.06246,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N171","name":"평택I-1(공용)","company":"삼성전자","dir":"출근","start":"07:05","days":"월화수목금","campus":"07:05 주차동","label":"","stops":[{"id":"S34542","name":"송탄 삼익1차아파트(108동 앞 버스정류장)","lat":37.0814008,"lng":127.062181,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34544","name":"지산 건영아파트(109동 앞 버스정류장)","lat":37.0757001,"lng":127.064898,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34546","name":"송탄 라온중고사거리(맥도날드 앞 버스정류장)","lat":37.0695551,"lng":127.064187,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S37526","name":"종덕초등학교(고덕유치원 앞 육교 밑 버스정류장)","lat":37.0519341,"lng":127.046106,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N173","name":"평택I-2(공용)","company":"삼성전자","dir":"출근","start":"07:00","days":"월화수목금","campus":"07:00 주차동 · 07:10 주차동","label":"","stops":[{"id":"S34548","name":"평택시 평생학습센터 (앞 버스정류장)","lat":37.0646059,"lng":127.068352,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34550","name":"이충동 반지마을(104동 앞 버스정류장)","lat":37.0613831,"lng":127.070977,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34552","name":"이충동 반지마을(311동 앞 버스정류장)","lat":37.0566256,"lng":127.066658,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34490","name":"이충동 주공아파트(112동 앞 버스정류장)","lat":37.054415,"lng":127.059974,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S37830","name":"이충동 현대아파트(113동 앞 버스정류장)","lat":37.0525457,"lng":127.058768,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S37526","name":"종덕초등학교(고덕유치원 앞 육교 밑 버스정류장)","lat":37.0519341,"lng":127.046106,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N178","name":"평택L","company":"삼성전자","dir":"출근","start":"05:30","days":"월화수목금토일","campus":"05:30 사무2동 앞→P1 복지동→기술동 · 06:10 사무2동 앞→P1 복지동→기술동 · 일 07:00 P3→P1 복지동→기술동 · 토 07:10 P3→P1 복지동→기술동 · 07:30 사무2동 앞→P1 복지동 · 07:35 사무2동 앞→P1 복지동 · 08:30 사무2동 앞→P1 복지동","label":"","stops":[{"id":"S41994","name":"더샵지제센트럴파크(212동 맞은편 횡단보도)","lat":37.0199112,"lng":127.093528,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S42476","name":"더샵지제센트럴파크(126동 앞 버스정류장)","lat":37.0215758,"lng":127.087743,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S45367","name":"지제역더샵센트럴시티아파트(107동 앞)","lat":37.0220166,"lng":127.075784,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N179","name":"평택L","company":"삼성전자","dir":"퇴근","start":"12:40","days":"월화수목금토일","campus":"일 12:40 P1→P2 · 16:00 P1→P2 · 토 17:15 P3 · 토 17:25 P1→P2 · 17:30 P3 · 일 17:30 P1→P2 · 17:40 주차동 · 17:45 P3 · 18:40 P1 · 20:40 P3","label":"","stops":[{"id":"S45379","name":"지제역더샵센트럴시티아파트(107동 맞은편)","lat":37.0218815,"lng":127.075629,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S42477","name":"더샵지제역센트럴파크1단지아파트(120동 맞은편 버스정류장)","lat":37.0206987,"lng":127.088922,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S41993","name":"더샵지제역센트럴파크2단지아파트(212동 앞 횡단보도)","lat":37.0196252,"lng":127.093348,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N180","name":"평택L(임직원 전용)","company":"삼성전자","dir":"출근","start":"06:50","days":"월화수목금","campus":"06:50 사무3동 · 06:55 P1 복지동 · 07:10 사무3동","label":"","stops":[{"id":"S41994","name":"더샵지제센트럴파크(212동 맞은편 횡단보도)","lat":37.0199112,"lng":127.093528,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S42476","name":"더샵지제센트럴파크(126동 앞 버스정류장)","lat":37.0215758,"lng":127.087743,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S45367","name":"지제역더샵센트럴시티아파트(107동 앞)","lat":37.0220166,"lng":127.075784,"radius":80,"caution":false,"desc":"","type":"승차"}]}]};
+var DEMO = {"ok":true,"routes":[{"code":"TEST1","name":"TEST","company":"삼성전자","dir":"출근","start":"","days":"월화수목금토일","campus":"","label":"","region":"기타","stops":[{"id":"T10","name":"라움어린이집","lat":37.0208184286004,"lng":127.095332514547,"radius":80,"caution":false,"desc":"TEST · 퇴근 종점 / 출근 출발","type":"승차"},{"id":"T11","name":"삼익사이버(맞은편)","lat":37.020583484114084,"lng":127.09711943565794,"radius":80,"caution":false,"desc":"TEST · 출근용 맞은편","type":"승차"},{"id":"T12","name":"동광아파트(맞은편)","lat":37.03173921691722,"lng":127.10057023821741,"radius":80,"caution":false,"desc":"TEST · 일부러 안 들름: 다음 정류장에 가면 놓침으로 뜨는지 확인","type":"승차"},{"id":"T13","name":"쌍용자동차 후문(맞은편)","lat":37.03337749906496,"lng":127.09403554521003,"radius":80,"caution":false,"desc":"TEST · 출근용 맞은편","type":"승차"},{"id":"T14","name":"송탄초 입구(맞은편)","lat":37.0423295255882,"lng":127.08821259828112,"radius":80,"caution":false,"desc":"TEST · 멈추지 말고 지나가서 놓침 경고 확인","type":"승차"},{"id":"T15","name":"스타벅스 평택이충DT점(맞은편)","lat":37.052585424751996,"lng":127.07709294363997,"radius":80,"caution":false,"desc":"TEST · 출근용 맞은편 (큰길 건너편)","type":"승차"},{"id":"T02","name":"할리스커피 평택이충DT점","lat":37.0554896265898,"lng":127.074190378189,"radius":80,"caution":false,"desc":"TEST","type":"승차"},{"id":"T03","name":"Racha","lat":37.0593938766679,"lng":127.072682976722,"radius":80,"caution":false,"desc":"TEST","type":"승차"},{"id":"T04","name":"이충미주3차","lat":37.0618083788804,"lng":127.06944890905,"radius":80,"caution":true,"desc":"TEST · 주의 정류장: 600m·300m 두 번 안내되는지 확인","type":"승차"},{"id":"T01","name":"부자관광","lat":37.0530078027895,"lng":127.073094844161,"radius":80,"caution":false,"desc":"TEST · 퇴근 출발 / 출근 종점","type":"승차"}]},{"code":"TEST2","name":"TEST","company":"삼성전자","dir":"퇴근","start":"","days":"월화수목금토일","campus":"","label":"","region":"기타","stops":[{"id":"T01","name":"부자관광","lat":37.0530078027895,"lng":127.073094844161,"radius":80,"caution":false,"desc":"TEST · 퇴근 출발 / 출근 종점","type":"하차"},{"id":"T02","name":"할리스커피 평택이충DT점","lat":37.0554896265898,"lng":127.074190378189,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T03","name":"Racha","lat":37.0593938766679,"lng":127.072682976722,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T04","name":"이충미주3차","lat":37.0618083788804,"lng":127.06944890905,"radius":80,"caution":true,"desc":"TEST · 주의 정류장: 600m·300m 두 번 안내되는지 확인","type":"하차"},{"id":"T05","name":"스타벅스 평택이충DT점","lat":37.0521845561447,"lng":127.077097892761,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T06","name":"송탄초 입구","lat":37.042435105739,"lng":127.08813204645,"radius":80,"caution":false,"desc":"TEST · 멈추지 말고 지나가서 놓침 경고 확인","type":"하차"},{"id":"T07","name":"쌍용자동차 후문","lat":37.0332734252085,"lng":127.094091305717,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T08","name":"동광아파트","lat":37.0317575728865,"lng":127.10051433897,"radius":80,"caution":false,"desc":"TEST · 일부러 안 들름: 다음 정류장에 가면 놓침으로 뜨는지 확인","type":"하차"},{"id":"T09","name":"삼익사이버","lat":37.0207413338159,"lng":127.097016941808,"radius":80,"caution":false,"desc":"TEST","type":"하차"},{"id":"T10","name":"라움어린이집","lat":37.0208184286004,"lng":127.095332514547,"radius":80,"caution":false,"desc":"TEST · 퇴근 종점 / 출근 출발","type":"하차"}]},{"code":"N006","name":"기산/병점(교대)","company":"삼성전자","dir":"출근","start":"04:40","days":"월화수목금토일","campus":"04:40 P3→P1 복지동 · 토 04:40 P3→P1 복지동 · 일 04:40 P3→P1 복지동 · 12:40 P3→P1 복지동 · 토 12:40 P3→P1 복지동 · 일 12:40 P3→P1 복지동 · 20:40 P3→P1 복지동 · 토 20:40 P3→P1 복지동 · 일 20:40 P3→P1 복지동","label":"","region":"기산/병점","alias":"기산/병점","stops":[{"id":"S34666","name":"신동탄 푸르지오(109동 앞 버스정류장)","lat":37.2281095,"lng":127.04614,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34669","name":"행림마을삼성래미안 1차(앞 버스정류장)","lat":37.2228683,"lng":127.05014,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34671","name":"행복마을참누리 1차(앞 버스정류장)","lat":37.219563,"lng":127.051661,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35147","name":"SK뷰파크 2차(맞은편 버스정류장)","lat":37.2164454,"lng":127.051668,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34655","name":"신미주아파트(맞은편 버스정류장)","lat":37.214569,"lng":127.051633,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34657","name":"병점 11단지(앞 버스정류장)","lat":37.2159546,"lng":127.04544,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34659","name":"병점중심상가 지니스 안경점 (구 엔제리너스)","lat":37.2134358,"lng":127.040267,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N007","name":"기산/병점","company":"삼성전자","dir":"출근","start":"06:45","days":"월화수목금토일","campus":"일 06:45 P1 복지동→기술동 · 토 06:50 사무3동→P1 복지동→기술동 · 07:30 P2 주차타워→P1 복지동 · 08:00 P2 주차타워→P1 복지동","label":"","region":"기산/병점","alias":"","stops":[{"id":"S34666","name":"신동탄 푸르지오(109동 앞 버스정류장)","lat":37.2281095,"lng":127.04614,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34669","name":"행림마을삼성래미안 1차(앞 버스정류장)","lat":37.2228683,"lng":127.05014,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34671","name":"행복마을참누리 1차(앞 버스정류장)","lat":37.219563,"lng":127.051661,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35147","name":"SK뷰파크 2차(맞은편 버스정류장)","lat":37.2164454,"lng":127.051668,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34655","name":"신미주아파트(맞은편 버스정류장)","lat":37.214569,"lng":127.051633,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34657","name":"병점 11단지(앞 버스정류장)","lat":37.2159546,"lng":127.04544,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34659","name":"병점중심상가 지니스 안경점 (구 엔제리너스)","lat":37.2134358,"lng":127.040267,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35712","name":"병점사거리(새서울메디컬 맞은편)","lat":37.208349,"lng":127.03446,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34662","name":"병점 홈플러스","lat":37.2041507,"lng":127.037594,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N008","name":"기산/병점","company":"삼성전자","dir":"퇴근","start":"06:30","days":"월화수목금토일","campus":"06:30 P1 · 토 06:30 P1 · 일 06:30 P1 · 토 12:30 P1→P2 · 14:30 P1 · 토 14:30 P1 · 일 14:30 P1 · 16:00 P1→P2 · 16:30 P3 · 토 17:30 P1 · 일 17:30 P1→P2 · 19:00 P1 · 19:30 P3 · 19:30 P1 · 19:45 P1→P2 · 20:00 P1 · 20:40 P1→P2 · 22:30 P1 · 토 22:30 P1 · 일 22:30 P1","label":"","region":"기산/병점","alias":"","stops":[{"id":"S34663","name":"병점홈플러스(맞은편)","lat":37.2038065,"lng":127.038164,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35713","name":"병점역사거리","lat":37.208822,"lng":127.03441,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34661","name":"병점중심상가 지니스 안경점(맞은편)","lat":37.2132375,"lng":127.040399,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34658","name":"병점 11단지(맞은편 버스정류장)","lat":37.2154907,"lng":127.045034,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34656","name":"안화주공7단지(버스정류장)","lat":37.2144348,"lng":127.049407,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35148","name":"SK뷰파크 2차(정문앞 버스정류장)","lat":37.2169634,"lng":127.051769,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34672","name":"행복마을참누리 2차(앞 버스정류장)","lat":37.2197071,"lng":127.051954,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34670","name":"행림마을삼성래미안 2차(201동 앞)","lat":37.2229718,"lng":127.050359,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34668","name":"신동탄 푸르지오(맞은편 버스정류장)","lat":37.2280936,"lng":127.046447,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N009","name":"기산동","company":"삼성전자","dir":"퇴근","start":"17:30","days":"월화수목금","campus":"17:30 P1 · 17:30 P3 · 18:00 P3 · 18:00 P1","label":"","region":"기산/병점","alias":"","stops":[{"id":"S34658","name":"병점 11단지(맞은편 버스정류장)","lat":37.2154907,"lng":127.045034,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34656","name":"안화주공7단지(버스정류장)","lat":37.2144348,"lng":127.049407,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35148","name":"SK뷰파크 2차(정문앞 버스정류장)","lat":37.2169634,"lng":127.051769,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34672","name":"행복마을참누리 2차(앞 버스정류장)","lat":37.2197071,"lng":127.051954,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34670","name":"행림마을삼성래미안 2차(201동 앞)","lat":37.2229718,"lng":127.050359,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34668","name":"신동탄 푸르지오(맞은편 버스정류장)","lat":37.2280936,"lng":127.046447,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N084","name":"수원A","company":"삼성전자","dir":"퇴근","start":"16:25","days":"월화수목금토","campus":"16:25 P1→P2 · 토 17:30 P1","label":"","region":"수원","alias":"","stops":[{"id":"S34418","name":"호매실14단지(장애인복지센터 맞은편)","lat":37.2628664,"lng":126.957538,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34416","name":"호매실 7단지(703동 앞 버스정류장)","lat":37.2676622,"lng":126.941642,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34805","name":"호매실 6단지(602동 앞)","lat":37.2684808,"lng":126.939006,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S37832","name":"호매실 5단지(상촌성당 맞은편)","lat":37.273105,"lng":126.938145,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35700","name":"서수원홈플러스(앞 버스정류장)","lat":37.2747167,"lng":126.955587,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35698","name":"구운동주민센터(맞은편 버스정류장)","lat":37.2742325,"lng":126.970546,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34871","name":"웃거리 버스정류장(세븐일레븐 앞)","lat":37.2770793,"lng":126.978875,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43893","name":"서수원버스터미널(이마트 맞은편 버스정류장)","lat":37.283306,"lng":126.970751,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N085","name":"수원B-2","company":"삼성전자","dir":"출근","start":"06:20","days":"월화수목금","campus":"06:20 P2 주차타워→P1 복지동","label":"","region":"수원","alias":"","stops":[{"id":"S45203","name":"수원역푸르지오자이아파트(140동 앞 정류장)","lat":37.2735446,"lng":126.996583,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S42602","name":"화서1동행정복지센터","lat":37.2763107,"lng":126.994982,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34420","name":"화서역(주공5단지 앞 버스정류장)","lat":37.2841247,"lng":126.990434,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46995","name":"꽃뫼노을마을풍림아파트(버스정류장)","lat":37.2883886,"lng":126.987606,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35300","name":"청솔마을6단지(앞 버스정류장)","lat":37.2934564,"lng":126.983139,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34421","name":"비단마을(앞 버스정류장)","lat":37.2977177,"lng":126.97934,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35344","name":"경기체육고등학교(앞 버스정류장)","lat":37.303056,"lng":126.977556,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34422","name":"성균관대역(맥도날드 앞 버스정류장)","lat":37.2984797,"lng":126.971385,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N086","name":"수원C","company":"삼성전자","dir":"출근","start":"07:00","days":"월화수목금","campus":"07:00 P2 주차타워→P1 복지동","label":"","region":"수원","alias":"","stops":[{"id":"S47833","name":"경희수원한방병원(앞 버스정류장)","lat":37.3040019,"lng":127.004957,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35694","name":"수원종합운동장","lat":37.2994399,"lng":127.011684,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35695","name":"수원교육지원청(버스정류장)","lat":37.2914285,"lng":127.020265,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35696","name":"우만주공4단지","lat":37.2922372,"lng":127.030889,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N087","name":"수원C","company":"삼성전자","dir":"퇴근","start":"17:40","days":"월화수목금","campus":"17:40 P3","label":"","region":"수원","alias":"","stops":[{"id":"S35951","name":"우만주공4단지 맞은편","lat":37.292449,"lng":127.030452,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35952","name":"수원교육지원청","lat":37.2920638,"lng":127.019857,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35953","name":"수원종합운동장 맞은편","lat":37.3010889,"lng":127.010309,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35954","name":"경기일보 맞은편","lat":37.3036865,"lng":127.006096,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36322","name":"동신아파트 1차","lat":37.3025895,"lng":126.994143,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35955","name":"정자신호아파트 맞은편","lat":37.3028843,"lng":126.990452,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N089","name":"수원D","company":"삼성전자","dir":"출근","start":"05:40","days":"월화수목금토","campus":"05:40 사무3동 · 06:00 P1 복지동→기술동 · 06:20 P2 주차타워→P1 복지동 · 토 06:40 사무3동→P1 복지동→기술동 · 06:50 P2 주차타워→P1 복지동","label":"","region":"수원","alias":"","stops":[{"id":"S45438","name":"인계파밀리에아파트(102동 앞 버스정류장)","lat":37.2696319,"lng":127.02267,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34423","name":"남문 녹산문고","lat":37.2751204,"lng":127.018888,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34425","name":"성빈센트병원(강남여성병원","lat":37.276777,"lng":127.027133,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S48595","name":"선경1차아파트(앞 버스정류장)","lat":37.2768187,"lng":127.036611,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34429","name":"아주대삼거리(초이스병원)","lat":37.2741577,"lng":127.045094,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35173","name":"광교호반베르디움(맞은편 남부경찰서 버스정류장)","lat":37.2720629,"lng":127.055539,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34448","name":"원천홈플러스(맞은편 버스정류장)","lat":37.2694375,"lng":127.062381,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N090","name":"수원D","company":"삼성전자","dir":"퇴근","start":"12:30","days":"월화수목금토일","campus":"토 12:30 P3→P1 · 17:20 P3 · 일 17:30 P3→P1 · 19:20 P1","label":"","region":"수원","alias":"","stops":[{"id":"S34449","name":"원천홈플러스","lat":37.2696985,"lng":127.062809,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40735","name":"광교호반베르디움(1006동 앞 버스정류장)","lat":37.2716924,"lng":127.057715,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34430","name":"법원사거리","lat":37.2739249,"lng":127.047231,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36457","name":"아주대삼거리(지니초밥 앞 정류장)","lat":37.2756705,"lng":127.04156,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34428","name":"동수원병원","lat":37.2776256,"lng":127.03514,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34426","name":"성빈센트병원","lat":37.2772492,"lng":127.02741,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S45129","name":"못골종합시장(버스정류장)","lat":37.2754349,"lng":127.021332,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34424","name":"남문","lat":37.2753272,"lng":127.018573,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S45443","name":"매교역푸르지오SK뷰(107동 앞 버스정류장)","lat":37.2694247,"lng":127.022706,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N092","name":"수원E","company":"삼성전자","dir":"퇴근","start":"18:35","days":"월화수목금","campus":"18:35 P2→P1","label":"","region":"수원","alias":"","stops":[{"id":"S35261","name":"신동래미안마크원2단지(201동 맞은편)","lat":37.2481957,"lng":127.047068,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35262","name":"신동단독주택단지","lat":37.2502197,"lng":127.043939,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35263","name":"매탄주공그린빌4단지","lat":37.2548957,"lng":127.045179,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35264","name":"매탄두산위브하늘채","lat":37.25963,"lng":127.040853,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36461","name":"수원시청역10번출구(밸류하이엔드호텔)","lat":37.2611953,"lng":127.034529,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35265","name":"수원올림픽공원(수원시청)","lat":37.262891,"lng":127.027974,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35266","name":"솔밭사거리(태장면고개)","lat":37.264715,"lng":127.019838,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35267","name":"힐스테이트푸르지오(201동 앞 버스정류장)","lat":37.2660247,"lng":127.013511,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S45444","name":"힐스테이트푸르지오수원아파트(버스정류장)","lat":37.2677956,"lng":127.009859,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N093","name":"수원E-1","company":"삼성전자","dir":"출근","start":"06:00","days":"월화수목금","campus":"06:00 P2 주차타워→P1 복지동→기술동","label":"","region":"수원","alias":"","stops":[{"id":"S45439","name":"힐스테이트푸르지오수원(104동 맞은편 버스정류장)","lat":37.2671783,"lng":127.010411,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34441","name":"매교역 4번출구","lat":37.2655604,"lng":127.015061,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35186","name":"솔밭사거리(버스정류장)","lat":37.2645551,"lng":127.019827,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N094","name":"수원F","company":"삼성전자","dir":"출근","start":"06:30","days":"월화수목금토","campus":"06:30 P1 복지동 · 토 06:50 사무3동→P1 복지동→기술동 · 07:00 P2 주차타워→P1 복지동","label":"","region":"수원","alias":"","stops":[{"id":"S40727","name":"수원청소년문화센터","lat":37.2737575,"lng":127.036376,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40728","name":"인계래미안노블클래스(202동 앞 버스정류장)","lat":37.2688181,"lng":127.034465,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40729","name":"인계사거리(버스정류장)","lat":37.2671893,"lng":127.026482,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S36046","name":"KT 남수원지사(버스정류장)","lat":37.2612519,"lng":127.024192,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40730","name":"수원버스터미널(삼성디지털프라자 앞)","lat":37.2522424,"lng":127.019624,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N095","name":"수원G","company":"삼성전자","dir":"출근","start":"06:20","days":"월화수목금","campus":"06:20 P1 복지동 · 07:00 사무3동","label":"","region":"수원","alias":"","stops":[{"id":"S41160","name":"권선자이E편한세상아파트(106동 앞)","lat":37.2538263,"lng":127.028667,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34447","name":"수원아이파크시티9단지(앞 버스정류장)","lat":37.247402,"lng":127.028222,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34435","name":"순복음교회","lat":37.2456519,"lng":127.035922,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S44560","name":"영통아이파크캐슬2단지(108동 버스정류장)","lat":37.2446049,"lng":127.041464,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34437","name":"신동래미안마크원2단지(맞은편 버스정류장)","lat":37.244941,"lng":127.046164,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S45637","name":"영통아이파크캐슬1단지(104동 앞 버스정류장)","lat":37.2418819,"lng":127.046281,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35146","name":"박지성 축구센터","lat":37.2374445,"lng":127.045732,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46146","name":"망포고삼거리(기산동 방면 버스정류장)","lat":37.2346468,"lng":127.045674,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N096","name":"수원G","company":"삼성전자","dir":"퇴근","start":"18:30","days":"월화수목금","campus":"18:30 P1→P2","label":"","region":"수원","alias":"","stops":[{"id":"S46158","name":"망포고.영통푸르지오(앞 버스정류장)","lat":37.2350881,"lng":127.046034,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35183","name":"박지성삼거리(일산건영휴먼빌)","lat":37.2373272,"lng":127.046126,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36190","name":"힐스테이트영통","lat":37.2421385,"lng":127.046788,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34438","name":"신동 래미안마크원2단지(210동 앞)","lat":37.2454322,"lng":127.046015,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35095","name":"래미안마크원1단지","lat":37.2450013,"lng":127.041487,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34436","name":"순복음교회 맞은편","lat":37.2460978,"lng":127.036157,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36048","name":"선일초등학교","lat":37.247618,"lng":127.029327,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S41161","name":"권선자이E편한세상아파트","lat":37.2526032,"lng":127.028371,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N097","name":"수원H","company":"삼성전자","dir":"출근","start":"06:20","days":"월화수목금토","campus":"06:20 P1 복지동 · 토 06:40 사무3동→P1 복지동→기술동","label":"","region":"수원","alias":"","stops":[{"id":"S44501","name":"매탄주공4단지.매탄1동주민센터(버스정류장)","lat":37.2689464,"lng":127.041884,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34432","name":"매탄주공4단지(국민은행 맞은편)","lat":37.2673113,"lng":127.041127,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S36274","name":"효원공원 정문","lat":37.2639419,"lng":127.039626,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34433","name":"경기도재난안전본부(맞은편 버스정류장)","lat":37.2556106,"lng":127.036102,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S36275","name":"남수원중학교","lat":37.2511398,"lng":127.034153,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35041","name":"아이파크시티2단지(앞 버스정류장)","lat":37.2451779,"lng":127.031335,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35042","name":"아이파크시티4단지(앞 버스정류장)","lat":37.241,"lng":127.028355,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35043","name":"한솔아파트(맞은편 버스정류장)","lat":37.236259,"lng":127.025139,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N098","name":"수원H","company":"삼성전자","dir":"퇴근","start":"16:00","days":"월화수목금토","campus":"16:00 P1→P2 · 17:30 P3 · 토 17:30 P1 · 18:30 P1","label":"","region":"수원","alias":"","stops":[{"id":"S34774","name":"한솔아파트(105동 앞 버스정류장)","lat":37.2365088,"lng":127.026235,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35727","name":"아이파크4단지(고렴공원 앞 버스정류장)","lat":37.2406914,"lng":127.028679,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35726","name":"곡반중학교 버스정류장","lat":37.2450764,"lng":127.031828,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34439","name":"권선동 대원아파트","lat":37.2479233,"lng":127.03321,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36276","name":"남수원중학교(맞은편 버스정류장)","lat":37.251705,"lng":127.034838,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34434","name":"경기도소방재난본부","lat":37.2544055,"lng":127.035986,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36678","name":"경기도문화의전당(매탄중학교)","lat":37.2614192,"lng":127.038974,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36459","name":"삼성1차아파트","lat":37.2660701,"lng":127.040991,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S44504","name":"삼성2차아파트","lat":37.2696715,"lng":127.042572,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N099","name":"수원I","company":"삼성전자","dir":"출근","start":"06:50","days":"토","campus":"토 06:50 사무3동→P1 복지동→기술동","label":"","region":"수원","alias":"","stops":[{"id":"S34681","name":"상현역 3번출구(앞 버스정류장)","lat":37.2969065,"lng":127.068987,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S51049","name":"광교호수마을휴먼시아32단지(3201동 앞 버스정류장)","lat":37.2921507,"lng":127.066008,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34678","name":"산의초등학교(센트럴타운 6009동 맞은편)","lat":37.2900936,"lng":127.058307,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35706","name":"광교청소년수련관(맞은편 횡단보도)","lat":37.2866331,"lng":127.054777,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S43912","name":"광교중앙역(써밋플레이스)","lat":37.2902598,"lng":127.049457,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34674","name":"광교호반가든하임아파트(앞 버스정류장)","lat":37.3053862,"lng":127.048906,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35707","name":"광교역(1번출구 버스정류장)","lat":37.29991,"lng":127.043697,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N100","name":"수원I","company":"삼성전자","dir":"퇴근","start":"17:30","days":"월화수목금토","campus":"토 17:30 P3→P1 · 20:20 P1→P2","label":"","region":"수원","alias":"","stops":[{"id":"S43910","name":"광교호수마을휴먼시아32단지(3210동 앞 버스정류장)","lat":37.294188,"lng":127.068218,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34679","name":"산의초등학교(센트럴타운 6009동 맞은편)","lat":37.2899495,"lng":127.058163,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43911","name":"광교청소년수련관","lat":37.2866083,"lng":127.054763,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43912","name":"광교중앙역(써밋플레이스)","lat":37.2902598,"lng":127.049457,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43913","name":"광교호반가든하임","lat":37.305429,"lng":127.048863,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43914","name":"광교역(에코푸르지오시티)","lat":37.2999122,"lng":127.043694,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N101","name":"수원I-2","company":"삼성전자","dir":"퇴근","start":"17:10","days":"월화수목금","campus":"17:10 P1 · 18:20 P1→P2","label":"","region":"수원","alias":"","stops":[{"id":"S44543","name":"광교역 (에코푸르지오시티)","lat":37.3000134,"lng":127.044055,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S44544","name":"광교호반가든하임(맞은편 버스정류장)","lat":37.3052151,"lng":127.048773,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S44545","name":"광교고등학교","lat":37.2899152,"lng":127.049383,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N102","name":"수원J","company":"삼성전자","dir":"출근","start":"05:45","days":"월화수목금","campus":"05:45 P1 복지동→기술동","label":"","region":"수원","alias":"","stops":[{"id":"S42603","name":"광교힐스테이트레이크오피스텔","lat":37.2875482,"lng":127.062621,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46148","name":"광교갤러리아백화점(맞은편 버스정류장)","lat":37.2844516,"lng":127.056851,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40978","name":"광교중흥S클래스(105동 앞)","lat":37.2811256,"lng":127.059109,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40731","name":"광교에일린의뜰","lat":37.2789267,"lng":127.059863,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40732","name":"광교아이파크아파트(맞은편 버스정류장)","lat":37.2748854,"lng":127.06013,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S44502","name":"호반마을휴먼시아20단지(2001동 버스정류장)","lat":37.2761789,"lng":127.067562,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S45836","name":"이씨티 서브웨이(앞 버스정류장)","lat":37.2761314,"lng":127.071719,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34452","name":"흥덕중학교(u타워)","lat":37.2756733,"lng":127.080004,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40734","name":"도로교통공단 경기지부","lat":37.2724891,"lng":127.081877,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S40733","name":"잔다리마을(맞은편 버스정류장)","lat":37.2712947,"lng":127.088878,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46902","name":"렉서스 용인광교전시장","lat":37.2700815,"lng":127.096236,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N103","name":"수원J","company":"삼성전자","dir":"퇴근","start":"16:20","days":"월화수목금","campus":"16:20 P2→P1 · 17:10 P3","label":"","region":"수원","alias":"","stops":[{"id":"S40743","name":"수원IC(두진아파트)","lat":37.2700163,"lng":127.098888,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40740","name":"잔다리마을","lat":37.2718261,"lng":127.089202,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43854","name":"신동아파밀리에","lat":37.2699737,"lng":127.084,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S37164","name":"도로교통공단 경기지부(흥덕마을12단지)","lat":37.2711125,"lng":127.082282,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34453","name":"흥덕중학교","lat":37.2759689,"lng":127.079293,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34451","name":"흥덕이마트(맞은편 버스정류장)","lat":37.2763068,"lng":127.07221,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S45844","name":"호반마을휴먼시아20단지(2001동 맞은편 버스정류장)","lat":37.2758844,"lng":127.066544,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40732","name":"광교아이파크아파트(맞은편 버스정류장)","lat":37.2748854,"lng":127.06013,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40742","name":"광교에일린의뜰","lat":37.2789266,"lng":127.060145,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S40979","name":"광교중흥S클래스아파트","lat":37.281085,"lng":127.059365,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43860","name":"광교갤러리아백화점","lat":37.2841178,"lng":127.057612,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S42617","name":"광교더샵레이크파크오피스텔","lat":37.2873726,"lng":127.06248,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N105","name":"수원K","company":"삼성전자","dir":"퇴근","start":"17:40","days":"월화수목금일","campus":"일 17:40 P1→P2 · 18:30 P1→P2 · 20:30 P1→P2","label":"","region":"수원","alias":"","stops":[{"id":"S35871","name":"살구골7단지","lat":37.2476111,"lng":127.068026,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34459","name":"영통역(홈플러스)","lat":37.252053,"lng":127.072257,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34457","name":"청명마을(맞은편 육교밑)","lat":37.2577599,"lng":127.077685,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34455","name":"황골마을벽산풍림(버스정류장)","lat":37.2662535,"lng":127.082446,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N106","name":"수원L","company":"삼성전자","dir":"퇴근","start":"16:15","days":"월화수목금","campus":"16:15 P1→P2 · 16:30 P1 · 17:20 P3 · 17:30 P1 · 17:40 P1 · 18:00 P1 · 18:15 P3 · 18:30 P1 · 19:00 P1 · 19:30 P3 · 20:00 P1 · 21:00 P1→P2 · 23:00 P1→P2","label":"","region":"수원","alias":"","stops":[{"id":"S34473","name":"신영통타이어뱅크(맞은편)","lat":37.2329123,"lng":127.064807,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34471","name":"신영통현대아파트(맞은편)","lat":37.2355311,"lng":127.062454,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36460","name":"태안농협 망포지점","lat":37.2373888,"lng":127.059441,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34469","name":"올리브영 수원망포점(맞은편)","lat":37.2388162,"lng":127.056473,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34466","name":"망포오일뱅크(맞은편)","lat":37.2427205,"lng":127.055484,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34467","name":"망포역 1번출구","lat":37.2456677,"lng":127.058436,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34463","name":"벽적골8단지(진아유치원)","lat":37.2485156,"lng":127.061651,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34461","name":"신나무실5단지(소망프라자)","lat":37.2522032,"lng":127.06581,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N107","name":"수원L-1","company":"삼성전자","dir":"출근","start":"05:35","days":"월화수목금","campus":"05:35 P1 복지동→기술동 · 06:30 P2 주차타워→P1 복지동 · 06:50 사무3동","label":"","region":"수원","alias":"","stops":[{"id":"S34460","name":"신나무실5단지(소망프라자)","lat":37.2524488,"lng":127.065681,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S49883","name":"벽적골주공8단지아파트(840동 앞 버스정류장)","lat":37.2497361,"lng":127.062494,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34464","name":"망포역 3번출구","lat":37.2444976,"lng":127.055908,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N108","name":"수원L-2","company":"삼성전자","dir":"출근","start":"05:50","days":"월화수목금","campus":"05:50 P2 주차타워→P1 복지동→기술동 · 06:30 P1 복지동→기술동 · 06:40 P2 주차타워→P1 복지동","label":"","region":"수원","alias":"","stops":[{"id":"S34465","name":"새마을금고 망포지점","lat":37.2422746,"lng":127.0551,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34468","name":"올리브영 수원망포점","lat":37.238733,"lng":127.05616,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34470","name":"신영통현대아파트(신한은행 앞)","lat":37.2353601,"lng":127.062133,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34472","name":"신영통타이어뱅크","lat":37.2335684,"lng":127.063757,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N109","name":"수원M","company":"삼성전자","dir":"출근","start":"06:20","days":"월화수목금일","campus":"06:20 P2 주차타워→P1 복지동 · 06:50 사무3동 · 일 06:50 사무3동→P1 복지동→기술동","label":"","region":"수원","alias":"","stops":[{"id":"S36299","name":"영통e편한세상 (101동 앞 버스정류장)","lat":37.246314,"lng":127.067298,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34873","name":"영일초등학교(맞은편 버스정류장)","lat":37.2470447,"lng":127.073473,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34579","name":"서천아이파크2차(맞은편 버스정류장)","lat":37.2412047,"lng":127.0754,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34577","name":"서천마을휴먼시아2단지(202동 버스정류장)","lat":37.237197,"lng":127.072055,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34574","name":"서천마을3단지(301동 앞 버스정류장)","lat":37.2350377,"lng":127.070649,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34573","name":"IT마을사거리(오일뱅크 앞)","lat":37.2237565,"lng":127.074498,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34570","name":"동탄한림대병원(중앙버스정류장)","lat":37.217366,"lng":127.077739,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N110","name":"수원M","company":"삼성전자","dir":"퇴근","start":"17:25","days":"월화수목금토일","campus":"17:25 P2→P1 · 토 17:30 P3→P1 · 일 17:30 P3→P1","label":"","region":"수원","alias":"","stops":[{"id":"S34571","name":"동탄한림대병원","lat":37.2173658,"lng":127.078055,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34572","name":"IT마을사거리","lat":37.2245878,"lng":127.074389,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34575","name":"서천마을휴먼시아3단지","lat":37.2349835,"lng":127.070987,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43921","name":"서천마을휴먼시아2단지","lat":37.2371383,"lng":127.072499,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34578","name":"서천2차아이파크아파트","lat":37.2412225,"lng":127.075735,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34580","name":"영일초등학교","lat":37.2473377,"lng":127.073163,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N156","name":"평택H","company":"삼성전자","dir":"출근","start":"05:40","days":"월화수목금","campus":"05:40 P1 복지동→P2 주차타워 · 06:35 P1 복지동 · 06:50 주차동 · 06:55 P2 주차타워 · 07:05 주차동 · 07:50 P1 복지동→P2 주차타워 · 09:00 P1 복지동→P2 주차타워","label":"평일","region":"평택","alias":"평택H(공용) / 평택H(임직원 전용)","stops":[{"id":"S34534","name":"송탄중앙의원(송탄시장 버스정류장)","lat":37.0806586,"lng":127.055298,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34536","name":"복창육교(아이비클럽 버스정류장)","lat":37.0727721,"lng":127.054913,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35230","name":"해병대전우회(서정동지하차도입구 버스정류장)","lat":37.0660122,"lng":127.054191,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46155","name":"갈평입구(버스정류장)","lat":37.0590944,"lng":127.053649,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34540","name":"이충동 한양아파트(미리내클리닉의원 앞 버스정류장)","lat":37.0516415,"lng":127.055926,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S51369","name":"PMC박병원 송탄순복음교회(사이 앞 버스정류장)","lat":37.0478199,"lng":127.058006,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N157","name":"평택H","company":"삼성전자","dir":"출근","start":"06:45","days":"토","campus":"토 06:45 P1 복지동→P2 주차타워 · 토 06:55 P1 복지동→P2 주차타워 · 토 07:00 P1 복지동→P2 주차타워","label":"토","region":"평택","alias":"","stops":[{"id":"S34534","name":"송탄중앙의원(송탄시장 버스정류장)","lat":37.0806586,"lng":127.055298,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34536","name":"복창육교(아이비클럽 버스정류장)","lat":37.0727721,"lng":127.054913,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S35230","name":"해병대전우회(서정동지하차도입구 버스정류장)","lat":37.0660122,"lng":127.054191,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S46155","name":"갈평입구(버스정류장)","lat":37.0590944,"lng":127.053649,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34538","name":"서정리역(1번출구 방면 GS25 맞은편 버스정류장)","lat":37.0567111,"lng":127.053628,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34540","name":"이충동 한양아파트(미리내클리닉의원 앞 버스정류장)","lat":37.0516415,"lng":127.055926,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S51369","name":"PMC박병원 송탄순복음교회(사이 앞 버스정류장)","lat":37.0478199,"lng":127.058006,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N158","name":"평택H","company":"삼성전자","dir":"퇴근","start":"16:05","days":"월화수목금토","campus":"16:05 P1 · 16:25 P1 · 16:45 P2 · 토 17:10 P2 · 토 17:20 P2 · 17:30 주차동 · 토 17:30 P1 · 17:45 주차동 · 19:50 P2 · 20:40 P2","label":"","region":"평택","alias":"","stops":[{"id":"S51371","name":"PMC박병원 송탄순복음교회(사이 맞은편 버스정류장)","lat":37.0479009,"lng":127.058236,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43966","name":"이충동 한양아파트(GS25 앞)","lat":37.051709,"lng":127.05614,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S43967","name":"평택중앙동우체국 앞","lat":37.0566628,"lng":127.055834,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S36327","name":"갈평입구(GS25 앞 버스정류장)","lat":37.0604437,"lng":127.05374,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S37538","name":"서정동 고려철강(앞 버스정류장)","lat":37.0648926,"lng":127.054241,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34537","name":"복창육교(아이비클럽 맞은편 버스정류장)","lat":37.0728351,"lng":127.055095,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34535","name":"송탄시장(버스정류장)","lat":37.0813768,"lng":127.056052,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N160","name":"평택H-1","company":"삼성전자","dir":"출근","start":"06:45","days":"월화수목금","campus":"06:45 P1 복지동→P2 주차타워 · 07:10 주차동","label":"","region":"평택","alias":"평택H-1(공용)","stops":[{"id":"S34540","name":"이충동 한양아파트(미리내클리닉의원 앞 버스정류장)","lat":37.0516415,"lng":127.055926,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N161","name":"평택I","company":"삼성전자","dir":"퇴근","start":"15:45","days":"월화수목금","campus":"15:45 P1 · 16:20 P2 · 17:30 P2 · 18:30 P2 · 18:30 P1 · 20:40 P2","label":"","region":"평택","alias":"","stops":[{"id":"S46059","name":"평택고덕어울림스퀘어아파트(804동 앞 버스정류장)","lat":37.0444289,"lng":127.043952,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S37528","name":"고덕자연앤자이아파트(701동 앞 버스정류장)","lat":37.0517673,"lng":127.046261,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S35358","name":"평택고용복지플러스센터(앞 버스정류장)","lat":37.0532028,"lng":127.060107,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34553","name":"반지마을주공3단지아파트(311동 맞은편 버스정류장)","lat":37.0564003,"lng":127.066776,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34551","name":"반지마을주공1단지아파트(104동 맞은편 버스정류장)","lat":37.0614032,"lng":127.071278,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34549","name":"평택시 평생학습센터 (맞은편 버스정류장)","lat":37.0648202,"lng":127.067956,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34547","name":"라온중고사거리(노브랜드 맞은편 버스정류장)","lat":37.069627,"lng":127.064533,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34545","name":"지산건영아파트(109동 맞은편)","lat":37.0756863,"lng":127.065269,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S34543","name":"삼익아파트(106동 맞은편 버스정류장)","lat":37.0816687,"lng":127.06246,"radius":80,"caution":false,"desc":"","type":"하차"}]},{"code":"N162","name":"평택I-1","company":"삼성전자","dir":"출근","start":"07:05","days":"월화수목금토","campus":"07:05 주차동 · 토 07:05 P1 복지동→P2 주차타워","label":"","region":"평택","alias":"평택I-1(공용)","stops":[{"id":"S34542","name":"송탄 삼익1차아파트(108동 앞 버스정류장)","lat":37.0814008,"lng":127.062181,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34544","name":"지산 건영아파트(109동 앞 버스정류장)","lat":37.0757001,"lng":127.064898,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34546","name":"송탄 라온중고사거리(맥도날드 앞 버스정류장)","lat":37.0695551,"lng":127.064187,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S37526","name":"종덕초등학교(고덕유치원 앞 육교 밑 버스정류장)","lat":37.0519341,"lng":127.046106,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N163","name":"평택I-2","company":"삼성전자","dir":"출근","start":"06:10","days":"월화수목금","campus":"06:10 P1 복지동→P2 주차타워 · 07:00 주차동 · 07:10 주차동","label":"","region":"평택","alias":"평택I-2(공용)","stops":[{"id":"S34548","name":"평택시 평생학습센터 (앞 버스정류장)","lat":37.0646059,"lng":127.068352,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34550","name":"이충동 반지마을(104동 앞 버스정류장)","lat":37.0613831,"lng":127.070977,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34552","name":"이충동 반지마을(311동 앞 버스정류장)","lat":37.0566256,"lng":127.066658,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S34490","name":"이충동 주공아파트(112동 앞 버스정류장)","lat":37.054415,"lng":127.059974,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S37830","name":"이충동 현대아파트(113동 앞 버스정류장)","lat":37.0525457,"lng":127.058768,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S37526","name":"종덕초등학교(고덕유치원 앞 육교 밑 버스정류장)","lat":37.0519341,"lng":127.046106,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N167","name":"평택L","company":"삼성전자","dir":"출근","start":"05:30","days":"월화수목금토일","campus":"05:30 사무2동 앞→P1 복지동→기술동 · 06:10 사무2동 앞→P1 복지동→기술동 · 06:50 사무3동 · 06:55 P1 복지동 · 일 07:00 P3→P1 복지동→기술동 · 07:10 사무3동 · 토 07:10 P3→P1 복지동→기술동 · 07:30 사무2동 앞→P1 복지동 · 07:35 사무2동 앞→P1 복지동 · 08:30 사무2동 앞→P1 복지동","label":"","region":"평택","alias":"평택L(임직원 전용)","stops":[{"id":"S41994","name":"더샵지제센트럴파크(212동 맞은편 횡단보도)","lat":37.0199112,"lng":127.093528,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S42476","name":"더샵지제센트럴파크(126동 앞 버스정류장)","lat":37.0215758,"lng":127.087743,"radius":80,"caution":false,"desc":"","type":"승차"},{"id":"S45367","name":"지제역더샵센트럴시티아파트(107동 앞)","lat":37.0220166,"lng":127.075784,"radius":80,"caution":false,"desc":"","type":"승차"}]},{"code":"N168","name":"평택L","company":"삼성전자","dir":"퇴근","start":"12:40","days":"월화수목금토일","campus":"일 12:40 P1→P2 · 16:00 P1→P2 · 토 17:15 P3 · 토 17:25 P1→P2 · 17:30 P3 · 일 17:30 P1→P2 · 17:40 주차동 · 17:45 P3 · 18:40 P1 · 20:40 P3","label":"","region":"평택","alias":"","stops":[{"id":"S45379","name":"지제역더샵센트럴시티아파트(107동 맞은편)","lat":37.0218815,"lng":127.075629,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S42477","name":"더샵지제역센트럴파크1단지아파트(120동 맞은편 버스정류장)","lat":37.0206987,"lng":127.088922,"radius":80,"caution":false,"desc":"","type":"하차"},{"id":"S41993","name":"더샵지제역센트럴파크2단지아파트(212동 앞 횡단보도)","lat":37.0196252,"lng":127.093348,"radius":80,"caution":false,"desc":"","type":"하차"}]}]};
 
 /* ───────────── 기준값 (앱 v0.1과 동일) ───────────── */
 var T = {
@@ -265,7 +369,11 @@ function pickVoice(){
   voice = vs.filter(function(v){ return /^ko/i.test(v.lang); })[0] || null;
 }
 if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+/* 앱(안드로이드) 안에서 열렸을 때만 있는 연결 통로. 링크(브라우저)로 열면 null */
+var APP = window.RouteApp || null;
+function appState(o){ if (APP) try { APP.state(JSON.stringify(o)); } catch(e){} }
 function unlockAudio(){
+  if (APP) return;
   try {
     if (!window.speechSynthesis) return;
     var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'ko-KR';
@@ -273,6 +381,7 @@ function unlockAudio(){
   } catch(e){}
 }
 function say(text, urgent){
+  if (APP){ try { APP.speak(String(text), !!urgent); } catch(e){} return; }
   try {
     if (!window.speechSynthesis) return;
     if (urgent) speechSynthesis.cancel();
@@ -281,10 +390,11 @@ function say(text, urgent){
     speechSynthesis.speak(u);
   } catch(e){}
 }
-function buzz(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} }
+function buzz(p){ if (APP){ try { APP.vibrate([].concat(p).join(',')); } catch(e){} return; } try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} }
 var wakeLock = null, wantWake = false;
 function keepAwake(on){
   wantWake = on;
+  if (APP){ try { APP.keepScreenOn(!!on); } catch(e){} return; }
   if (!('wakeLock' in navigator)) return;
   if (on && !wakeLock){
     navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; l.addEventListener('release', function(){ wakeLock = null; }); }).catch(function(){});
@@ -323,7 +433,7 @@ function applyTheme(force){
   if (!force && run && (run.alertState === 'near' || run.alertState === 'miss')) return;
   curTheme = th;
   document.documentElement.setAttribute('data-theme', th);
-  document.querySelector('meta[name=theme-color]').content = night ? '#0D3F84' : '#0B4EA2';
+  document.querySelector('meta[name=theme-color]').content = night ? '#0B0F16' : '#16427E';
   if (mapView) mapView.redraw();
 }
 
@@ -338,15 +448,15 @@ function loadRoutes(cb){
     routes = DEMO.routes; dataInfo = '시험용 노선 (서버 주소를 넣으면 실제 노선이 나와요)'; cb(); return;
   }
   var cached = load('routesCache', null);
-  if (cached){ routes = cached.routes; dayOverrides = cached.dayOverrides || []; if (cached.campus && cached.campus.points) CAMPUS = cached.campus; dataInfo = '저장된 노선 · ' + hhmm(cached.at); cb(); }
+  if (cached){ routes = cached.routes; REGION_MAP = null; dayOverrides = cached.dayOverrides || []; regionOrder = cached.regionOrder || []; if (cached.campus && cached.campus.points) CAMPUS = cached.campus; dataInfo = '저장된 노선 · ' + hhmm(cached.at); cb(); }
   fetch(CONFIG.SERVER_URL + (CONFIG.SERVER_URL.indexOf('?') < 0 ? '?' : '&') + 'mode=routes', { cache: 'no-store' })
     .then(function(r){ return r.json(); })
     .then(function(j){
       if (!j.ok) throw new Error(j.error || '서버 오류');
-      routes = j.routes || [];
+      routes = j.routes || []; REGION_MAP = null;
       if (j.campus && j.campus.points && j.campus.points.length) CAMPUS = j.campus;
-      dayOverrides = j.dayOverrides || [];
-      save('routesCache', { at: Date.now(), routes: routes, campus: j.campus || null, dayOverrides: dayOverrides });
+      dayOverrides = j.dayOverrides || []; regionOrder = j.regionOrder || [];
+      save('routesCache', { at: Date.now(), routes: routes, campus: j.campus || null, dayOverrides: dayOverrides, regionOrder: regionOrder });
       dataInfo = '노선 ' + routes.length + '개 · ' + hhmm(Date.now()) + ' 받음';
       cb();
     })
@@ -385,7 +495,8 @@ function dayChar(company){
 function todayChar(company){ return dayChar(company || '삼성전자'); }
 function dayLabel(){ var m = dayFor('삼성전자'); return m === '평일' ? '평일' : m === '토' ? '토요일' : '일·공휴일'; }
 function isWeekendMode(company){ return dayFor(company || '삼성전자') !== '평일'; }
-function runsToday(r){ if (!r.days) return true; return r.days.indexOf(dayChar(r.company)) >= 0; }
+/* 요일 구분은 쓰지 않음 (요일마다 정류장이 다른 노선은 '버튼 이름'으로 나눔) */
+function runsToday(r){ return true; }
 function daysBadge(days){
   if (!days || days === '월화수목금토일') return '';
   if (days === '월화수목금') return '평일만';
@@ -408,7 +519,14 @@ function fuzzy(name, q){
   var i = 0; for (var k = 0; k < target.length && i < qq.length; k++) if (target[k] === qq[i]) i++;
   return i === qq.length;
 }
-function regionOf(name){ var m = String(name).match(/^[가-힣]{2}/); return m ? m[0] : '기타'; }
+/* 지역: 시트 '노선' 탭의 '지역' 칸. 비어 있으면 노선명 앞 두 글자. 노선이 1개뿐인 지역은 '기타'로 모음 */
+var REGION_MAP = null, regionOrder = [];
+var DEFAULT_REGION_ORDER = ['평택', '동탄1', '동탄2', '오산', '기산/병점', '화성', '수원', '분당', '서울', '천안/아산'];
+function regionOf(name){
+  if (!REGION_MAP){ REGION_MAP = {}; routes.forEach(function(r){ if (r.region && !REGION_MAP[r.name]) REGION_MAP[r.name] = r.region; }); }
+  if (REGION_MAP[name]) return REGION_MAP[name];
+  var m = String(name).match(/^[가-힣]{2}/); return m ? m[0] : '기타';
+}
 function byName(){
   var m = {};
   routes.forEach(function(r){ (m[r.name] = m[r.name] || []).push(r); });
@@ -417,8 +535,10 @@ function byName(){
 function regions(){
   var cnt = {};
   Object.keys(byName()).forEach(function(n){ var g = regionOf(n); cnt[g] = (cnt[g] || 0) + 1; });
-  var big = Object.keys(cnt).filter(function(g){ return cnt[g] >= 2; }).sort(function(a, b){ return cnt[b] - cnt[a] || a.localeCompare(b, 'ko'); });
-  var small = Object.keys(cnt).filter(function(g){ return cnt[g] < 2; });
+  var ord = regionOrder.length ? regionOrder : DEFAULT_REGION_ORDER;
+  function rank(g){ var i = ord.indexOf(g); return i < 0 ? 999 : i; }
+  var big = Object.keys(cnt).filter(function(g){ return cnt[g] >= 2 && g !== '기타'; }).sort(function(a, b){ return rank(a) - rank(b) || cnt[b] - cnt[a] || a.localeCompare(b, 'ko'); });
+  var small = Object.keys(cnt).filter(function(g){ return cnt[g] < 2 || g === '기타'; });
   return { list: big.concat(small.length ? ['기타'] : []), small: small };
 }
 function namesInRegion(g){
@@ -438,9 +558,9 @@ function cardHtml(name){
   var badges = '';
   var uni = ''; all.forEach(function(r){ uni += (r.days || '월화수목금토일'); });
   var ub = daysBadge(WEEK.slice(1) .split('').concat(['일']).filter(function(c){ return uni.indexOf(c) >= 0; }).join(''));
-  if (ub) badges += '<span class="badge">' + esc(ub) + '</span>';
+  ub = '';
   var diffTxt = '';
-  if (ui.today && isWeekendMode(all[0] && all[0].company)) Object.keys(dirs).forEach(function(d){
+  if (false) Object.keys(dirs).forEach(function(d){
     if (multiDay[d] < 2) return;
     var today = dirs[d][0], others = all.filter(function(r){ return r.dir === d && r.code !== today.code && !runsToday(r); });
     if (!others.length) return;
@@ -453,9 +573,13 @@ function cardHtml(name){
   var btns = '';
   ['출근', '퇴근', '셔틀'].forEach(function(d){
     (dirs[d] || []).forEach(function(r, i, arr){
-      var sub = arr.length > 1 ? (r.label || '일반') + ' · ' + r.stops.length + '곳' : (r.stops.length + '곳');
+      var kd = r.label === '교대', lb = kd ? '' : r.label;
+      var dayTag = arr.length > 1 && lb ? ({ '토': '토요일', '일': '일요일' }[lb] || lb) : '';
+      var weekend = ['토', '일', '주말', '토일'].indexOf(lb) >= 0;
+      var sub = arr.length > 1 && !lb ? '일반 · ' + r.stops.length + '곳' : (r.stops.length + '곳');
       if (!ui.today && r.days) sub += ' · ' + (daysBadge(r.days) || '매일');
-      btns += '<button type="button" class="dirbig" data-code="' + esc(r.code) + '"><b>' + d + '</b><span>' + esc(sub) + '</span></button>';
+      btns += '<button type="button" class="dirbig' + (dayTag && weekend ? ' wkend' : (d === '퇴근' ? ' out' : '')) + '" data-code="' + esc(r.code) + '"><b>' + d + '</b>' +
+        (dayTag ? '<i class="dtag">' + esc(dayTag) + '</i>' : '<span>' + esc(sub) + '</span>') + (kd ? '<i class="kd">교대</i>' : '') + '</button>';
     });
   });
   if (!btns){
@@ -463,13 +587,14 @@ function cardHtml(name){
     all.forEach(function(r){ btns += '<button type="button" class="dirbig off" data-code="' + esc(r.code) + '"><b>' + r.dir + (r.label ? ' ' + esc(r.label) : '') + '</b><span>' + esc((daysBadge(r.days) || '매일') + ' · ' + r.stops.length + '곳') + '</span></button>'; });
   }
   var n = Math.max.apply(null, all.map(function(r){ return r.stops.length; }).concat([0]));
-  return '<div class="card' + (anyToday(name) ? '' : ' dim') + '"><div class="hd"><div class="tt"><b>' + esc(name) + '</b><span>정류장 ' + n + '곳' + (all[0] && all[0].company && companiesCount() > 1 ? ' · ' + esc(all[0].company) : '') + '</span>' +
-    (badges ? '<div class="badges">' + badges + '</div>' : '') + '</div>' +
+  return '<div class="card' + (anyToday(name) ? '' : ' dim') + '"><div class="hd"><div class="tt"><b>' + esc(name) + '</b>' + badges +
+    (all[0] && all[0].company && companiesCount() > 1 ? '<span class="co">' + esc(all[0].company) + '</span>' : '') + '</div>' +
     '<button type="button" class="star' + (fav ? ' on' : '') + '" data-fav="' + esc(name) + '" aria-label="즐겨찾기">' + (fav ? '★' : '☆') + '</button></div>' +
     diffTxt + '<div class="dirs">' + btns + '</div></div>';
 }
 function companiesCount(){ var s = {}; routes.forEach(function(r){ s[r.company] = 1; }); return Object.keys(s).length; }
-function todayToggle(){
+function todayToggle(){ return ''; }
+function todayToggleOld(){
   var cur = dayFor('삼성전자'), auto = autoDay('삼성전자');
   return '<div class="daysel">' + [['평일', '평일'], ['토', '토'], ['일', '일·공휴일']].map(function(x){
     return '<button type="button" class="' + (cur === x[0] ? 'on' : '') + '" data-day="' + x[0] + '">' + x[1] + (auto === x[0] ? '<i>오늘</i>' : '') + '</button>';
@@ -480,16 +605,15 @@ function renderSearch(){
   $('backHome').classList.toggle('hidden', ui.view === 'home' && !ui.q);
   $('searchTitle').textContent = ui.q ? '검색' : ui.view === 'region' ? ui.region : ui.view === 'route' ? ui.name : '노선 찾기';
   if (ui.q){
-    var hit = Object.keys(names).filter(function(n){ return fuzzy(n, ui.q); }).sort(function(a, b){ return (anyToday(b) - anyToday(a)) || a.localeCompare(b, 'ko', { numeric: true }); });
+    var hit = Object.keys(names).filter(function(n){ return fuzzy(n, ui.q) || names[n].some(function(r){ return r.alias && r.alias.split(' / ').some(function(a){ return fuzzy(a, ui.q); }); }); }).sort(function(a, b){ return (anyToday(b) - anyToday(a)) || a.localeCompare(b, 'ko', { numeric: true }); });
     h += '<div class="row2"><h2 class="sec">검색 결과 · ' + hit.length + '개</h2>' + todayToggle() + '</div>';
     h += hit.length ? hit.slice(0, 30).map(cardHtml).join('') : '<div class="empty">"' + esc(ui.q) + '" 노선이 없어요.<br>일부만 넣거나 초성(예: ㅍㅌ)으로 찾아보세요.</div>';
   } else if (ui.view === 'region'){
     var ns = namesInRegion(ui.region);
     h += '<div class="row2"><h2 class="sec">' + esc(ui.region) + ' · 노선 ' + ns.length + '개</h2>' + todayToggle() + '</div>';
-    h += '<div class="tiles">' + ns.map(function(n){ return '<button type="button" class="tile' + (anyToday(n) ? '' : ' dim') + '" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>';
-    h += '<p class="meta">흐린 노선은 오늘 운행이 없어요</p>';
+    h += '<div class="tiles' + (ns.some(function(n){ return n.length > 7; }) ? ' w2' : '') + '">' + ns.map(function(n){ return '<button type="button" class="tile' + (anyToday(n) ? '' : ' dim') + '" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>';
   } else if (ui.view === 'route'){
-    h += '<div class="row2"><span></span>' + todayToggle() + '</div>' + cardHtml(ui.name);
+    h += cardHtml(ui.name);
     var info = [];
     if (info.length) h += '<details class="card"><summary class="tt" style="cursor:pointer"><span>캠퍼스 승하차 시간표 보기 (참고)</span></summary>' + info.map(function(r){ return '<div class="camp"><b>' + r.dir + (r.label ? ' ' + esc(r.label) : '') + '</b><br>' + esc(r.campus).replace(/ · /g, '<br>') + '</div>'; }).join('') + '</details>';
   } else {
@@ -498,7 +622,7 @@ function renderSearch(){
     if (fv.length) h += '<h2 class="sec">즐겨찾기</h2>' + fv.map(cardHtml).join('');
     if (rc.length) h += '<h2 class="sec">최근 운행</h2>' + rc.map(cardHtml).join('');
     var rg = regions().list;
-    h = '<div class="row2"><h2 class="sec">운행 요일</h2>' + todayToggle() + '</div>' + h;
+    h = a2hsHtml() + h;
     h += '<h2 class="sec">지역</h2><div class="tiles r">' + rg.map(function(g){ return '<button type="button" class="tile" data-region="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') + '</div>';
     if (!fv.length && !rc.length) h += '<p class="meta">노선을 한 번 운행하면 여기 \'최근 운행\'에 나와요. ☆을 누르면 즐겨찾기로 고정돼요.</p>';
   }
@@ -510,6 +634,8 @@ $('list').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.region){ ui.view = 'region'; ui.region = b.dataset.region; renderSearch(); return; }
   if (b.dataset.name){ ui.view = 'route'; ui.name = b.dataset.name; renderSearch(); return; }
+  if (b.dataset.a2hs){ if (installEvt){ installEvt.prompt(); installEvt.userChoice.then(function(c){ if (c.outcome === 'accepted') save('a2hsDone', 1); installEvt = null; renderSearch(); }); } return; }
+  if (b.dataset.a2hsx){ save('a2hsHide', 1); renderSearch(); return; }
   if (b.dataset.day){ ui.dayMode = b.dataset.day === autoDay('삼성전자') ? 'auto' : b.dataset.day; renderSearch(); return; }
   if (b.dataset.fav){
     var n = b.dataset.fav, i = favs.indexOf(n);
@@ -657,27 +783,36 @@ function locate(stops, lat, lng){
 
 /* ───────────── 위치 받기 (실제 GPS / 책상 시험) ───────────── */
 var lastFix = null, watchId = null, fixHandler = null;
+function onCoords(c){
+  var t = Date.now();
+  var spd = (c.speed != null && !isNaN(c.speed) && c.speed >= 0) ? c.speed :
+    (lastFix ? dist(lastFix.lat, lastFix.lng, c.latitude, c.longitude) / Math.max(1, (t - lastFix.t)/1000) : 5);
+  var hd = (c.heading != null && !isNaN(c.heading) && c.heading >= 0 && spd > 1) ? c.heading :
+    (lastFix && dist(lastFix.lat, lastFix.lng, c.latitude, c.longitude) > 4 ? bearing(lastFix.lat, lastFix.lng, c.latitude, c.longitude) : (lastFix ? lastFix.hd : 0));
+  var fix = { lat: c.latitude, lng: c.longitude, spd: spd, hd: hd, acc: c.accuracy, t: t };
+  if (c.accuracy > T.MAX_ACC && lastFix) return; // 너무 부정확한 위치는 버림 (첫 위치는 지도용으로 씀)
+  lastFix = fix;
+  if (fixHandler) fixHandler(fix);
+}
+/* 앱이 보내 주는 위치 (화면이 꺼지거나 내비가 앞에 있어도 계속 들어옴) */
+window.__appFix = function(lat, lng, acc, spd, hd){
+  if (sim.on) return;
+  onCoords({ latitude: lat, longitude: lng, accuracy: acc, speed: spd, heading: hd });
+};
+window.__appPerm = function(ok){ if (!ok) showPermissionHelp(); };
 function startLocation(handler){
   fixHandler = handler;
   if (sim.on){ sim.start(); return; }
+  if (APP){ try { APP.startLocation(); } catch(e){} return; }
   if (watchId != null) return;
   if (!navigator.geolocation){ toast('이 브라우저는 위치를 지원하지 않아요', 4000); return; }
-  watchId = navigator.geolocation.watchPosition(function(p){
-    var c = p.coords, t = Date.now();
-    var spd = (c.speed != null && !isNaN(c.speed)) ? c.speed :
-      (lastFix ? dist(lastFix.lat, lastFix.lng, c.latitude, c.longitude) / Math.max(1, (t - lastFix.t)/1000) : 5);
-    var hd = (c.heading != null && !isNaN(c.heading) && spd > 1) ? c.heading :
-      (lastFix && dist(lastFix.lat, lastFix.lng, c.latitude, c.longitude) > 4 ? bearing(lastFix.lat, lastFix.lng, c.latitude, c.longitude) : (lastFix ? lastFix.hd : 0));
-    var fix = { lat: c.latitude, lng: c.longitude, spd: spd, hd: hd, acc: c.accuracy, t: t };
-    if (c.accuracy > T.MAX_ACC && lastFix){ return; } // 너무 부정확한 위치는 버림 (첫 위치는 지도용으로 씀)
-    lastFix = fix;
-    if (fixHandler) fixHandler(fix);
-  }, function(err){
+  watchId = navigator.geolocation.watchPosition(function(p){ onCoords(p.coords); }, function(err){
     if (err.code === 1) showPermissionHelp();
     else toast('위치를 찾는 중이에요… (' + err.message + ')', 3000);
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 }
 function stopLocation(){
+  if (APP){ try { APP.stopLocation(); } catch(e){} }
   if (watchId != null){ navigator.geolocation.clearWatch(watchId); watchId = null; }
   sim.stop(); fixHandler = null;
 }
@@ -763,10 +898,10 @@ KakaoView.prototype.setStops = function(stops){
     ov.setMap(self.map); ov.el = div; self.stopOv.push(ov);
   });
   this.lineDone = new k.Polyline({ map: this.map, path: [], strokeWeight: 7, strokeColor: '#A9B0B8', strokeOpacity: 0.9 });
-  this.lineTodo = new k.Polyline({ map: this.map, path: [], strokeWeight: 7, strokeColor: '#0B4EA2', strokeOpacity: 0.9 });
+  this.lineTodo = new k.Polyline({ map: this.map, path: [], strokeWeight: 7, strokeColor: '#16427E', strokeOpacity: 0.9 });
   this.lines = [this.lineDone, this.lineTodo];
   var b = new k.LatLngBounds(); stops.forEach(function(s){ b.extend(new k.LatLng(s.lat, s.lng)); });
-  this.map.setBounds(b, 170, 40, 120, 40);
+  this.map.setBounds(b, 40, 40, 40, 40);
 };
 KakaoView.prototype.update = function(st){
   if (!st) return; this.last = st;
@@ -792,7 +927,7 @@ KakaoView.prototype.update = function(st){
   var todo = S.slice(cut).map(function(s){ return new k.LatLng(s.lat, s.lng); });
   if (st.me && !st.done) todo = [new k.LatLng(st.me.lat, st.me.lng)].concat(S.slice(st.index).map(function(s){ return new k.LatLng(s.lat, s.lng); }));
   this.lineTodo.setPath(todo);
-  this.lineTodo.setOptions({ strokeColor: night ? '#0B4EA2' : '#0B4EA2' });
+  this.lineTodo.setOptions({ strokeColor: '#16427E' });
   if (st.me){
     if (!this.me){
       var d = document.createElement('div'); d.className = 'ov ov-me';
@@ -806,11 +941,11 @@ KakaoView.prototype.update = function(st){
   if (!this.follow) return;
   var tg = S[Math.min(st.index, S.length - 1)];
   var z = st.plan || zoomPlan(st.me, tg);
-  var topPad = st.wait ? 200 : 200, botPad = st.wait ? 300 : 120;
+  var topPad = 50, botPad = 50;
   if (z.mode === 'far'){ this.map.setLevel(6); this.map.setCenter(new k.LatLng(st.me.lat, st.me.lng)); }
   else if (z.mode === 'fit'){
     var b = new k.LatLngBounds(); b.extend(new k.LatLng(st.me.lat, st.me.lng)); b.extend(new k.LatLng(tg.lat, tg.lng));
-    this.map.setBounds(b, topPad, 190, botPad, 40);
+    this.map.setBounds(b, topPad, 50, botPad, 50);
   } else if (z.mode === 'close'){
     this.map.setLevel(3);
     this.map.setCenter(new k.LatLng((st.me.lat + tg.lat)/2, (st.me.lng + tg.lng)/2));
@@ -819,8 +954,8 @@ KakaoView.prototype.update = function(st){
 KakaoView.prototype.redraw = function(){ if (this.last) this.update(this.last); };
 KakaoView.prototype.relayout = function(){ this.map.relayout(); };
 function meSvg(){
-  return '<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#E5484D" fill-opacity=".2"/>' +
-    '<g><path d="M22 6 L33 33 L22 27 L11 33 Z" fill="#E5484D" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g></svg>';
+  return '<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#F59E0B" fill-opacity=".25"/><circle cx="22" cy="22" r="15" fill="#F59E0B" stroke="#fff" stroke-width="3"/>' +
+    '<g><path d="M22 12 L29 30 L22 26 L15 30 Z" fill="#0F172A" stroke-linejoin="round"/></g></svg>';
 }
 
 /* 간이 지도 (카카오 키가 없거나 지도를 못 불러올 때) */
@@ -932,8 +1067,37 @@ function showScreen(name){
   $('search').classList.toggle('hidden', name !== 'search');
   $('drive').classList.toggle('hidden', name !== 'drive');
   $('done').classList.toggle('hidden', name !== 'done');
-  if (mapView) setTimeout(function(){ mapView.relayout(); mapView.redraw(); }, 30);
+  document.documentElement.classList.toggle('hud', name === 'drive');
+  layoutHud.k = null;
+  if (mapView) setTimeout(function(){ layoutHud(); mapView.relayout(); mapView.redraw(); }, 30);
 }
+/* 지도 칸 크기: 위 막대와 아래 안내판 사이를 지도에 줌 */
+function layoutHud(){
+  if ($('drive').classList.contains('hidden')) return;
+  var app = $('app').getBoundingClientRect(), sp = $('hudSpace').getBoundingClientRect();
+  var top = Math.round(sp.top - app.top), bot = Math.round(app.bottom - sp.bottom);
+  var key = top + '|' + bot; if (key === layoutHud.k) return; layoutHud.k = key;
+  var st = document.documentElement.style; st.setProperty('--mapTop', top + 'px'); st.setProperty('--mapBot', bot + 'px');
+  if (mapView){ mapView.relayout(); mapView.redraw(); }
+}
+window.addEventListener('resize', function(){ layoutHud.k = null; layoutHud(); });
+function hudTop(r, right, back){
+  $('hudTop').innerHTML = (back ? '<button class="bk" id="backBtn" type="button" aria-label="노선 찾기로">‹</button>' : '<i class="dot"></i>') +
+    '<span class="nm">' + esc(r.name) + ' · ' + esc(dirText(r)) + '</span>' + (right || '');
+}
+function renderRoad(d, alert){
+  var on = settings.view === 'road' && run && run.phase !== 'campus' && run.phase !== 'done';
+  $('viewBtn').classList.toggle('hidden', !run || run.phase === 'campus' || run.phase === 'done');
+  $('viewBtn').textContent = on ? '🗺 지도로 보기' : '⇡ 도로 그림';
+  var rv = $('roadv'); rv.classList.toggle('hidden', !on);
+  if (!on) return;
+  var r = isFinite(d) ? Math.max(0, Math.min(1, d / 800)) : 1;
+  rv.className = alert === 'near' ? 'near' : alert === 'miss' ? 'miss' : '';
+  if (!rv.firstChild) rv.innerHTML = '<div class="rd"></div><div class="ln"></div><div class="st"></div><div class="bus"></div>';
+  rv.querySelector('.st').textContent = Math.min(run.tr.index, run.route.stops.length - 1) + 1;
+  rv.querySelector('.bus').style.top = (alert === 'miss' ? 10 : 26 + r * 60) + '%';
+}
+$('viewBtn').addEventListener('click', function(){ settings.view = settings.view === 'road' ? 'map' : 'road'; save('settings', settings); renderDrive(); });
 function openWait(r){
   wait = { route: r, loc: null };
   sim.on = !!settings.sim;
@@ -962,32 +1126,29 @@ function onWaitFix(f){
   renderWait();
 }
 function renderWait(){
-  var r = wait.route, S = r.stops, fav = favs.indexOf(r.name) >= 0;
-  $('sign').className = 'sign';
-  $('sign').innerHTML = '<div class="in">' +
-    '<div class="top"><button type="button" class="back" id="backBtn">‹ 노선 찾기</button><span class="pill" style="margin-left:auto">대기 중</span></div>' +
-    '<div class="row" style="align-items:center">' + (fav ? '<span style="font-size:22px;color:#FFD400">★</span>' : '') + '<h1>' + esc(r.name) + '</h1><span class="pill">' + esc(r.dir) + '</span></div>' +
-    (r.detail ? '<p class="note" style="margin:0;font-size:16px">' + esc(r.detail) + (r.start ? ' · ' + esc(r.start) + ' 출발' : '') + '</p>' : '') +
-    '<p class="note" style="font-size:15px;font-weight:500;color:var(--signSub)">' + (r.dir === '퇴근' && wait.inCampus ? '캠퍼스를 나서면 자동으로 시작돼요' : '첫 정류장 ' + T.AUTO_START + 'm 안에 들어오면 자동으로 시작돼요') + '</p></div>';
+  var r = wait.route, S = r.stops;
+  hudTop(r, '<span class="pg">대기 중</span>', true);
+  $('sign').className = 'sign hs wait';
   var hint = '';
-  if (wait.loc && wait.loc.index > 0){
-    hint = '<div class="hint">지금 위치는 ' + (wait.loc.index + 1) + '번 ' + esc(spoken(S[wait.loc.index].name)) + ' 쪽이에요. [지금 바로 시작]을 누르면 ' + (wait.loc.index + 1) + '번부터 안내해요.</div>';
-  }
+  if (wait.loc && wait.loc.index > 0) hint = '<p class="s" style="color:var(--primary)">지금 위치는 ' + (wait.loc.index + 1) + '번 ' + esc(spoken(S[wait.loc.index].name)) + ' 쪽이에요. [지금 바로 시작]을 누르면 ' + (wait.loc.index + 1) + '번부터 안내해요.</p>';
+  $('sign').innerHTML = '<p class="s">📍 ' + (r.dir === '퇴근' && wait.inCampus ? '캠퍼스를 나서면 자동으로 시작돼요' : '첫 정류장 ' + T.AUTO_START + 'm 안에 들어오면 자동으로 시작돼요') + '</p>' +
+    (r.detail ? '<p class="s det">' + esc(r.detail) + (r.start ? ' · ' + esc(r.start) + ' 출발' : '') + '</p>' : '') + hint;
   var from = wait.loc ? wait.loc.index : 0;
-  $('panel').innerHTML = '<section class="stoplist">' + hint + '<ol>' + S.map(function(s, i){
+  $('panel').innerHTML = '<section class="stoplist"><ol>' + S.map(function(s, i){
     return '<li class="' + (i === 0 ? 'first' : '') + (i === from && from > 0 ? ' from' : '') + '"><span class="n">' + (i + 1) + '</span><span>' + esc(s.name) + '</span><span class="k">' + esc(s.type || '') + '</span></li>';
   }).join('') + '</ol></section>';
-  $('foot').innerHTML = '<button type="button" class="btn pri" id="startBtn">지금 바로 시작' + (wait.d0 != null ? '<small>첫 정류장까지 ' + fmtDistText(wait.d0) + '</small>' : '<small>위치 찾는 중…</small>') + '</button>' +
+  $('foot').innerHTML = '<button type="button" class="btn pri" id="startBtn">▶ 지금 바로 시작' + (wait.d0 != null ? '<small>첫 정류장까지 ' + fmtDistText(wait.d0) + '</small>' : '<small>위치 찾는 중…</small>') + '</button>' +
     '<button type="button" class="btn" id="naviWaitBtn">길안내<small>첫 정류장</small></button>';
   $('backBtn').onclick = backToSearch;
   $('startBtn').onclick = function(){ unlockAudio(); startRun(wait.loc ? wait.loc.index : 0, false); };
   $('naviWaitBtn').onclick = function(){ openNavi(S, 0); };
-  $('dirChip').classList.add('hidden');
-  $('simBadge').style.top = ($('sign').getBoundingClientRect().bottom + 10) + 'px';
+  $('dirChip').classList.add('hidden'); $('viewBtn').classList.add('hidden'); $('roadv').classList.add('hidden');
+  layoutHud();
+  appState({ on: 1, alert: 'wait', idx: 0, n: S.length, name: r.name + ' · 대기 중', dist: wait.d0 != null ? fmtDistText(wait.d0) : '' });
   if (mapView) mapView.update({ stops: S, index: 0, status: S.map(function(){ return 0; }), me: lastFix && lastFix.t > Date.now() - 60000 || sim.on ? lastFix : null, wait: true, plan: lastFix ? zoomPlan(lastFix, S[0]) : { mode: 'route' } });
 }
 function backToSearch(){
-  stopLocation(); keepAwake(false);
+  stopLocation(); keepAwake(false); appState({ on: 0 });
   wait = null; run = null; save('activeRun', null);
   showScreen('search'); renderSearch();
 }
@@ -1016,9 +1177,17 @@ function startRun(fromIndex, auto){
   run.tr = new Tracker(r.stops, fromIndex, {
     say: say,
     near: function(i){ buzz([250]); run.alertState = 'near'; },
-    arrived: function(i, t, d){ buzz([120]); logEv('도착', i, d); run.alertState = 'normal'; persist(); },
-    missed: function(i, reason, t, d){ buzz([600, 200, 600, 200, 600]); logEv('놓침', i, d); run.alertState = 'miss'; },
-    continued: function(i){ run.alertState = 'normal'; persist(); },
+    arrived: function(i, t, d){ buzz([120]); logEv('도착', i, d); run.alertState = 'normal'; persist();
+      /* 앱: 내비 묶음의 끝 정류장에 도착하면 3초 뒤 다음 묶음을 자동으로 띄움 */
+      if (APP && run.naviOn && run.naviBatchEnd != null && i >= run.naviBatchEnd && i < r.stops.length - 1){
+        setTimeout(function(){ if (run && run.naviOn && !run.tr.done) launchNavi(r.stops, run.tr.index); }, 3000);
+      }
+    },
+    missed: function(i, reason, t, d){ buzz([600, 200, 600, 200, 600]); logEv('놓침', i, d); run.alertState = 'miss'; if (APP) try { APP.toFront(); } catch(e){} },
+    continued: function(i){ run.alertState = 'normal'; persist();
+      /* 앱: 놓친 뒤 다음 정류장으로 넘어가면 내비도 거기서부터 다시 */
+      if (APP && run.naviOn && !run.tr.done) setTimeout(function(){ if (run && !run.tr.done) launchNavi(r.stops, run.tr.index); }, 800);
+    },
     finished: function(t){
       if (run.campusPhase){ run.phase = 'campus'; logEv('캠퍼스로 이동', -1); renderDrive(); return; }
       logEv('운행종료', -1); setTimeout(finishRun, 1500);
@@ -1027,7 +1196,7 @@ function startRun(fromIndex, auto){
   run.campusPhase = r.dir === '출근' && !!r.campus && CAMPUS.points.length > 0;
   if (run.campusPhase) run.tr.finishMsg = '마지막 정류장입니다. 캠퍼스로 이동하세요.';
   logEv(auto ? '운행시작(자동)' : '운행시작', fromIndex);
-  if (auto) say(r.name + ' ' + r.dir + ' 노선 안내를 시작합니다.', false);
+  if (auto) say(r.name + ' ' + dirText(r) + ' 노선 안내를 시작합니다.', false);
   else if (fromIndex > 0) say((fromIndex + 1) + '번 ' + spoken(r.stops[fromIndex].name) + ' 정류장부터 안내합니다.', false);
   else say('안내를 시작합니다.', false);
   persist();
@@ -1077,45 +1246,36 @@ function renderDrive(){
   var tr = run.tr, S = run.route.stops, i = Math.min(tr.index, S.length - 1), s = S[i], N = S.length;
   var d = tr.lastDist, me = lastFix;
   var alert = tr.missPending ? 'miss' : (run.alertState === 'near' ? 'near' : 'normal');
-  var sign = $('sign'), h;
+  var sign = $('sign'), h, nx = S[i + 1];
+  hudTop(run.route, (s.caution ? '<span class="cau">주의</span>' : '') + '<span class="pg">' + (i + 1) + ' / ' + N + '</span>');
+  var nxHtml = '<div class="nx">' + (nx ? '다음 · <b>' + esc(spoken(nx.name)) + '</b>' : '마지막 정류장이에요') + '</div>';
   if (alert === 'miss'){
     var left = Math.max(0, Math.ceil((tr.missDeadline - now())/1000));
-    var nx = S[i + 1];
-    sign.className = 'sign miss';
-    h = '<div class="in"><div class="top"><b style="font-size:15px">정류장을 지나쳤어요</b><span class="s" style="margin-left:auto">' + (i + 1) + ' / ' + N + '</span></div>' +
-      '<div class="row"><h1>' + nameHtml(s.name) + '</h1><span class="dist">' + (isFinite(d) ? Math.round(d/10)*10 : '–') + '<small>m 지남</small></span></div>' +
-      '<p class="note" style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500"><span class="count">' + left + '초</span>' + (nx ? '뒤 다음 정류장 ' + esc(spoken(nx.name)) + '(으)로 넘어가요' : '뒤 운행을 마쳐요') + '</p></div>';
+    sign.className = 'sign hs miss';
+    h = '<div class="lb">정류장을 지나쳤어요</div><div class="d">' + left + '<small>초</small></div><div class="n">' + nameHtml(s.name) + '</div>' +
+      '<div class="s">' + (nx ? '뒤 다음 정류장 ' + esc(spoken(nx.name)) + '(으)로 넘어가요' : '뒤 운행을 마쳐요') + '</div>';
   } else if (alert === 'near'){
-    sign.className = 'sign near';
-    h = '<div class="in"><div class="top"><span class="s">곧 도착 · ' + (i + 1) + ' / ' + N + '</span>' + (s.caution ? '<span class="pill">주의</span>' : '') + (s.type ? '<span class="pill" style="margin-left:auto;background:rgba(19,32,47,.12);color:#13202F">' + esc(s.type) + '</span>' : '') + '</div>' +
-      '<div class="row"><h1>' + nameHtml(s.name) + '</h1><span class="dist">' + fmtDist(d) + '</span></div>' +
-      (usefulDesc(s) ? '<p class="note">' + esc(usefulDesc(s)) + '</p>' : '') + '</div>';
+    sign.className = 'sign hs near';
+    h = '<div class="lb">곧 도착' + (s.type ? ' · ' + esc(s.type) : '') + '</div><div class="d">' + fmtDist(d) + '</div><div class="n">' + nameHtml(s.name) + '</div>' +
+      (usefulDesc(s) ? '<div class="s">' + esc(usefulDesc(s)) + '</div>' : '') + nxHtml;
   } else {
     var gap = tr.gapBefore(i) > T.GAP && d > 1000;
-    sign.className = 'sign';
-    h = '<div class="in"><div class="top"><span class="s">' + (gap ? '이동 구간 · ' : '다음 정류장 · ') + (i + 1) + ' / ' + N + '</span>' + (s.caution ? '<span class="pill">주의</span>' : '') + (s.type ? '<span class="pill" style="margin-left:auto">' + esc(s.type) + '</span>' : '') + '</div>' +
-      '<div class="row"><h1>' + nameHtml(s.name) + '</h1><span class="dist">' + fmtDist(d) + '</span></div>' +
-      (gap ? '<p class="note" style="font-size:14px;font-weight:500;color:var(--signSub)">정류장 없이 이동하는 구간이에요 · 2km, 300m 앞에서 알려드려요</p>' : '') + '</div>';
+    sign.className = 'sign hs';
+    h = '<div class="lb">' + (gap ? '이동 구간 · 다음 정류장까지' : '다음 정류장까지') + '</div><div class="d">' + fmtDist(d) + '</div><div class="n">' + nameHtml(s.name) + '</div>' +
+      (gap ? '<div class="s">정류장 없이 이동하는 구간이에요 · 2km, 300m 앞에서 알려드려요</div>' : (usefulDesc(s) ? '<div class="s">' + esc(usefulDesc(s)) + '</div>' : '')) + nxHtml;
   }
   sign.innerHTML = h;
-  // 남은 정류장
-  var rail = '';
-  for (var k = i; k < Math.min(N, i + 3); k++){
-    var cur = k === i;
-    rail += '<li class="' + (cur ? 'cur' + (alert === 'near' ? ' near' : '') : '') + '"><span class="n">' + (k + 1) + '</span><span class="nm">' + esc(spoken(S[k].name)) + '</span></li>';
-  }
-  if (N - i > 3) rail += '<li style="padding:2px 9px;font-size:12px;color:var(--sub)">외 ' + (N - i - 3) + '곳</li>';
-  $('panel').innerHTML = alert === 'miss' ? '' : '<ol class="rail" aria-label="남은 정류장">' + rail + '</ol>';
+  $('panel').innerHTML = '';
   // 아래 버튼
   if (alert === 'miss'){
-    $('foot').innerHTML = '<button type="button" class="btn red" id="goBackBtn">돌아가기<small>정류장으로 다시 안내</small></button>' +
-      '<button type="button" class="btn" id="contBtn">다음 정류장으로<small>바로 계속</small></button>';
+    $('foot').innerHTML = '<button type="button" class="btn backb" id="goBackBtn">돌아가기<small>정류장으로 다시 안내</small></button>' +
+      '<button type="button" class="btn pri" id="contBtn" style="flex:1">다음 정류장<small>바로 계속</small></button>';
     $('goBackBtn').onclick = function(){ tr.goBack(); run.alertState = 'normal'; logEv('돌아가기', i); say('돌아가서 ' + spoken(s.name) + ' 정류장에 정차하세요.', true); renderDrive(); };
     $('contBtn').onclick = function(){ tr.continueAfterMiss(now()); run.alertState = 'normal'; renderDrive(); };
   } else if (!$('naviBtn') || !$('endBtn') || $('naviBtn').dataset.next !== String(nextBatch() ? tr.index : '')){
     var nb = nextBatch();
-    $('foot').innerHTML = '<button type="button" class="btn pri" id="naviBtn" data-next="' + (nb ? tr.index : '') + '">' + (nb ? '다음 구간 길안내<small>' + (tr.index + 1) + '~' + Math.min(N, tr.index + 6) + '번 정류장</small>' : '길안내') + '</button>' +
-      '<button type="button" class="btn hold" id="endBtn">종료<small>길게 누르기</small><i></i></button>';
+    $('foot').innerHTML = '<button type="button" class="btn pri" id="naviBtn" data-next="' + (nb ? tr.index : '') + '">' + (nb ? '➤ 다음 구간 길안내<small>' + (tr.index + 1) + '~' + Math.min(N, tr.index + 6) + '번 정류장</small>' : '➤ 네비 연결') + '</button>' +
+      '<button type="button" class="btn hold backb" id="endBtn">종료<small>길게 누르기</small><i></i></button>';
     $('naviBtn').onclick = function(){ openNavi(S, run.tr.index); };
     bindHold($('endBtn'), function(){ logEv('운행종료(직접)', -1); finishRun(); });
   }
@@ -1123,30 +1283,32 @@ function renderDrive(){
   var chip = $('dirChip');
   if (me && isFinite(d) && d > 1000 && alert !== 'miss'){
     chip.classList.remove('hidden');
-    chip.style.top = (sign.getBoundingClientRect().bottom + 10) + 'px';
     chip.innerHTML = '<span class="ar" style="transform:rotate(' + Math.round(bearing(me.lat, me.lng, s.lat, s.lng)) + 'deg)">↑</span>' + (i + 1) + '번 정류장 ' + fmtDistText(d);
   } else chip.classList.add('hidden');
-  $('simBadge').style.top = (sign.getBoundingClientRect().bottom + (chip.classList.contains('hidden') ? 10 : 50)) + 'px';
+  layoutHud(); renderRoad(d, alert);
+  appState({ on: 1, alert: alert, idx: i + 1, n: N, name: spoken(s.name), dist: alert === 'miss' ? Math.max(0, Math.ceil((tr.missDeadline - now())/1000)) + '초' : (isFinite(d) ? fmtDistText(d) : '') });
   if (mapView) mapView.update({ stops: S, index: tr.index, status: tr.status, me: me, alert: alert, done: tr.done });
 }
+function dirText(r){ var l = r.label && r.label !== '교대' ? ({ '토': '토요일', '일': '일요일' }[r.label] || r.label) : ''; return r.dir + (l ? ' ' + l : ''); }
 function nextBatch(){ return !!(run && run.naviBatchEnd != null && run.tr.index > run.naviBatchEnd && !run.tr.done); }
 function renderCampus(){
   var r = run.route, me = lastFix;
   var d = me ? dist(me.lat, me.lng, CAMPUS.home.lat, CAMPUS.home.lng) : NaN;
-  $('sign').className = 'sign';
-  $('sign').innerHTML = '<div class="in"><div class="top"><span class="s">동네 정류장 끝 · ' + r.stops.length + ' / ' + r.stops.length + '</span><span class="pill" style="margin-left:auto">출근</span></div>' +
-    '<div class="row"><h1>캠퍼스로 이동</h1><span class="dist">' + fmtDist(d) + '</span></div>' +
-    '<p class="note" style="font-size:14px;font-weight:500;color:var(--signSub)">캠퍼스에 들어서면 자동으로 운행을 마쳐요</p></div>';
+  hudTop(r, '<span class="pg">' + r.stops.length + ' / ' + r.stops.length + '</span>');
+  $('sign').className = 'sign hs';
+  $('sign').innerHTML = '<div class="lb">✓ 동네 정류장 운행 완료</div><div class="d">' + fmtDist(d) + '</div><div class="n">캠퍼스로 이동</div><div class="s">캠퍼스에 들어서면 자동으로 운행을 마쳐요</div>';
   $('panel').innerHTML = '';
   if (!$('campNavi')){
     var CP = [['P1', 'P1 복지동', 37.0382219, 127.051648], ['P2', 'P2 주차타워', 37.0341576, 127.05269], ['P3', 'P3 승강장', 37.0316154, 127.055144], ['주차동', '주차동', 37.0354607, 127.050365]];
-    $('foot').innerHTML = '<div style="width:100%;display:flex;flex-direction:column;gap:8px"><div style="font-size:13px;font-weight:700;color:var(--sub);padding-left:4px">캠퍼스 길안내 (필요할 때만)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' +
-      CP.map(function(c, i){ return '<button type="button" class="btn" data-cp="' + i + '" style="min-height:56px;font-size:19px;font-weight:900;padding:4px">' + c[0] + '</button>'; }).join('') + '</div>' +
-      '<button type="button" class="btn hold" id="endBtn" style="flex:none;min-height:54px">운행 종료<small>길게 누르기 · 캠퍼스에 들어오면 자동 종료</small><i></i></button></div><span id="campNavi" class="hidden"></span>';
+    $('foot').innerHTML = '<div style="width:100%;display:flex;flex-direction:column;gap:8px"><div class="camplb">캠퍼스 길안내 (필요할 때만)</div><div class="campgrid">' +
+      CP.map(function(c, i){ return '<button type="button" class="btn" data-cp="' + i + '">' + c[0] + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="btn hold backb" id="endBtn" style="flex:none">⏹ 운행 종료<small>길게 누르기 · 캠퍼스에 들어오면 자동 종료</small><i></i></button></div><span id="campNavi" class="hidden"></span>';
     $('foot').querySelectorAll('[data-cp]').forEach(function(btn){ btn.onclick = function(){ var c = CP[+btn.dataset.cp]; openNavi([{ name: c[1], lat: c[2], lng: c[3] }], 0); }; });
     bindHold($('endBtn'), function(){ logEv('운행종료(직접)', -1); finishRun(); });
   }
-  $('dirChip').classList.add('hidden');
+  $('dirChip').classList.add('hidden'); renderRoad(d, 'normal');
+  layoutHud();
+  appState({ on: 1, alert: 'normal', idx: r.stops.length, n: r.stops.length, name: '캠퍼스로 이동', dist: isFinite(d) ? fmtDistText(d) : '' });
   if (mapView) mapView.update({ stops: r.stops, index: r.stops.length, status: run.tr.status, me: me, done: true });
 }
 function bindHold(el, fn){
@@ -1159,13 +1321,13 @@ function bindHold(el, fn){
 function finishRun(){
   if (!run) return;
   var tr = run.tr, S = run.route.stops;
-  stopLocation(); keepAwake(false); flushLog(); save('activeRun', null);
+  stopLocation(); keepAwake(false); flushLog(); save('activeRun', null); appState({ on: 0 });
   var arr = tr.status.filter(function(x){ return x === 1; }).length;
   var mis = tr.status.filter(function(x){ return x === 2; }).length;
   var unk = tr.status.filter(function(x){ return x === 3; }).length;
   var list = S.map(function(s, i){ return tr.status[i] === 2 ? '<li>' + (i + 1) + '. ' + esc(s.name) + ' — 놓침</li>' : ''; }).join('');
   $('done').innerHTML = '<div class="big">운행을 마쳤어요</div>' +
-    '<div class="sum"><div>' + esc(run.route.name) + ' · ' + esc(run.route.dir) + '</div>' +
+    '<div class="sum"><div>' + esc(run.route.name) + ' · ' + esc(dirText(run.route)) + '</div>' +
     '<div>도착 <b>' + arr + '</b>곳 · 놓침 <b>' + mis + '</b>곳' + (unk ? ' · 확인 못함 ' + unk + '곳' : '') + '</div>' +
     '<div>' + hhmm(run.startedAt) + ' ~ ' + hhmm(now()) + '</div>' + (list ? '<ul>' + list + '</ul>' : '') + '</div>' +
     '<button type="button" class="btn pri" id="againBtn" style="flex:none">노선 찾기로</button>';
@@ -1176,7 +1338,7 @@ function finishRun(){
 /* ───────────── 내비 열기 ───────────── */
 var naviWarned = false;
 function openNavi(S, from){
-  if (!naviWarned){
+  if (!naviWarned && !APP){
     naviWarned = true;
     sheet('<h3>내비로 안내할게요</h3><p>링크 버전은 <b>내비가 앞에 떠 있는 동안 이 화면의 음성·진동 안내가 멈춰요.</b> 정류장 근처에서는 이 화면으로 돌아와 주세요. 돌아오면 지금 위치로 이어서 안내해요.</p>' +
       '<div class="foot" style="position:static"><button type="button" class="btn pri" id="goNavi">내비 열기</button><button type="button" class="btn" id="noNavi">취소</button></div>', function(root){
@@ -1199,8 +1361,14 @@ function launchNavi(S, from){
     list.slice(0, -1).forEach(function(s, k){
       q.push('v' + (k + 1) + 'lat=' + s.lat, 'v' + (k + 1) + 'lng=' + s.lng, 'v' + (k + 1) + 'name=' + encodeURIComponent(spoken(s.name)));
     });
-    q.push('appname=' + encodeURIComponent(location.hostname || 'route.web'));
+    q.push('appname=' + encodeURIComponent(APP ? 'kr.busops.routeapp' : (location.hostname || 'route.web')));
     url = 'nmap://navigation?' + q.join('&');
+  }
+  if (APP){
+    if (run){ run.naviOn = true; logEv('길안내', run.tr.index); }
+    var ok = false; try { ok = APP.openUrl(url); } catch(e){}
+    if (!ok) toast((settings.navi === 'kakaomap' ? '카카오맵' : '네이버 지도') + ' 앱이 열리지 않았어요. 설치돼 있는지 확인해 주세요.', 3500);
+    return;
   }
   if (run) { run.resnap = true; logEv('길안내', run.tr.index); }
   var t0 = Date.now();
@@ -1215,7 +1383,7 @@ function launchNavi(S, from){
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible'){
     if (wantWake) keepAwake(true);
-    if (run){ run.resnap = true; if (lastFix && Date.now() - lastFix.t < 5000) onRunFix(lastFix); }
+    if (run && !APP){ run.resnap = true; if (lastFix && Date.now() - lastFix.t < 5000) onRunFix(lastFix); }
     applyTheme(false);
   } else {
     flushLog();
@@ -1268,6 +1436,39 @@ function showPermissionHelp(){
 
 /* ───────────── 시작 ───────────── */
 applyTheme(true);
+/* ───────────── A. 카카오톡 안에서 열렸으면 브라우저로 / B. 홈 화면에 추가 ─────────────
+   앱(WebView)으로 열렸을 때는 둘 다 건너뜀: 앱은 User-Agent에 'RouteApp'을 넣을 예정 */
+var UA = navigator.userAgent || '';
+var IN_APP = /RouteApp/i.test(UA);
+var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+var IS_IOS = /iPhone|iPad|iPod/i.test(UA);
+(function(){
+  if (IN_APP || !/KAKAOTALK/i.test(UA)) return;
+  var url = location.href;
+  location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  setTimeout(function(){   /* 넘어가지 않았으면 안내 화면 */
+    var d = document.createElement('div'); d.className = 'kakaoGate';
+    d.innerHTML = '<div><h2>브라우저에서 열어 주세요</h2><p>카카오톡 안에서는 화면 꺼짐 방지·위치 안내가 제대로 안 될 수 있어요.</p>' +
+      '<button type="button" class="btn pri" id="kgOpen">' + (IS_IOS ? '사파리로 열기' : '브라우저로 열기') + '</button>' +
+      '<p class="meta">안 열리면: 오른쪽 아래 <b>⋮</b> (아이폰은 <b>⋯</b>) → <b>다른 브라우저로 열기</b></p>' +
+      '<button type="button" class="btn" id="kgStay">그냥 여기서 쓰기</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#kgOpen').onclick = function(){ location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); };
+    d.querySelector('#kgStay').onclick = function(){ d.remove(); };
+  }, 1500);
+})();
+var installEvt = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; if (ui.view === 'home' && !run && !wait) renderSearch(); });
+window.addEventListener('appinstalled', function(){ save('a2hsDone', 1); installEvt = null; renderSearch(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
+function a2hsHtml(){
+  if (IN_APP || STANDALONE || /KAKAOTALK/i.test(UA) || load('a2hsDone', 0) || load('a2hsHide', 0)) return '';
+  if (!installEvt && !IS_IOS && !/Android/i.test(UA)) return '';
+  return '<div class="a2hs"><div><b>홈 화면에 추가</b><span>' + (installEvt ? '다음부터 아이콘으로 바로 열려요' :
+    IS_IOS ? '사파리 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>' : '브라우저 <b>⋮</b> 메뉴 → <b>홈 화면에 추가</b>') + '</span></div>' +
+    (installEvt ? '<button type="button" class="btn pri" data-a2hs="1">추가</button>' : '') + '<button type="button" class="x" data-a2hsx="1" aria-label="닫기">✕</button></div>';
+}
+
 initMap(function(){
   loadRoutes(function(){
     renderSearch();
@@ -1277,7 +1478,7 @@ initMap(function(){
       var r = routes.filter(function(x){ return x.code === ar.code; })[0];
       if (r){
         save('activeRun', null);
-        sheet('<h3>운행 중이던 노선이 있어요</h3><p><b>' + esc(r.name) + ' · ' + esc(r.dir) + '</b><br>' + (ar.index + 1) + '번 정류장부터 이어서 안내할까요?</p>' +
+        sheet('<h3>운행 중이던 노선이 있어요</h3><p><b>' + esc(r.name) + ' · ' + esc(dirText(r)) + '</b><br>' + (ar.index + 1) + '번 정류장부터 이어서 안내할까요?</p>' +
           '<div class="foot" style="position:static"><button type="button" class="btn pri" id="resume">이어하기</button><button type="button" class="btn" id="noResume">아니요</button></div>', function(root){
             root.querySelector('#resume').onclick = function(){
               closeSheet(); unlockAudio(); sim.on = false;
