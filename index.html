@@ -1026,7 +1026,7 @@ KakaoView.prototype.update = function(st){
       this.me.setMap(this.map); this.me.el = d;
     }
     this.me.setPosition(new k.LatLng(st.me.lat, st.me.lng));
-    this.me.el.querySelector('g').setAttribute('transform', 'rotate(' + Math.round(st.me.hd || 0) + ' 22 22)');
+    this.me.el.querySelector('g').setAttribute('transform', 'rotate(' + Math.round(this.steadyHd(st.me, null)) + ' 22 22)');
   }
   if (!this.follow) return;
   var tg = S[Math.min(st.index, S.length - 1)];
@@ -1044,7 +1044,7 @@ KakaoView.prototype.update = function(st){
 };
 /* 운행 중 지도: 거리에 따라 3단계 (바꾸기 쉽게 숫자를 모아 둠)
    level: 카카오 축척 단계 (3 ≒ 축척 50m, 4 ≒ 100m, 5 ≒ 250m, 6 ≒ 500m) */
-var MAPZ = { FAR: 5, MID: 4, NEAR: 3, MID_AT: 1000, NEAR_AT: 500, HYST: 1.2, ANIM: 700, AHEAD_FAR: 250, AHEAD_MID: 110 };
+var MAPZ = { FAR: 5, MID: 4, NEAR: 3, MID_AT: 1000, NEAR_AT: 500, HYST: 1.2, ANIM: 700, AHEAD_FAR: 250, AHEAD_MID: 110, MOVE_SPD: 2, HD_SMOOTH: 0.35, STILL_M: 15 };
 KakaoView.prototype.follow2 = function(st, tg){
   var k = this.k, me = st.me, d = dist(me.lat, me.lng, tg.lat, tg.lng), g = this.stage || 'far';
   if (st.dwell) g = 'near';
@@ -1055,11 +1055,26 @@ KakaoView.prototype.follow2 = function(st, tg){
   var lv = g === 'near' ? MAPZ.NEAR : g === 'mid' ? MAPZ.MID : MAPZ.FAR, c;
   if (g === 'near'){ c = { lat: (me.lat + tg.lat) / 2, lng: (me.lng + tg.lng) / 2 }; }
   else {
-    var a = (me.hd || bearing(me.lat, me.lng, tg.lat, tg.lng)) * Math.PI / 180, m = g === 'mid' ? MAPZ.AHEAD_MID : MAPZ.AHEAD_FAR;
+    var a = this.steadyHd(me, tg) * Math.PI / 180, m = g === 'mid' ? MAPZ.AHEAD_MID : MAPZ.AHEAD_FAR;
     c = { lat: me.lat + m * Math.cos(a) / 111320, lng: me.lng + m * Math.sin(a) / (111320 * Math.cos(me.lat * Math.PI / 180)) };
   }
-  if (this.map.getLevel() !== lv) this.map.setLevel(lv, { animate: { duration: MAPZ.ANIM } });
+  var lvChange = this.map.getLevel() !== lv;
+  if (lvChange) this.map.setLevel(lv, { animate: { duration: MAPZ.ANIM } });
+  // 가운데가 조금(15m 미만)만 바뀌면 지도를 옮기지 않음 → 자잘한 떨림 무시
+  if (!lvChange && this.lastC && dist(this.lastC.lat, this.lastC.lng, c.lat, c.lng) < MAPZ.STILL_M) return;
+  this.lastC = c;
   this.map.panTo(new k.LatLng(c.lat, c.lng));
+};
+/* 흔들리지 않는 진행 방향: 제대로 달릴 때(시속 약 7km 이상)의 방향만 부드럽게 따라가고,
+   멈춰 있거나 천천히 갈 때는 마지막 방향을 그대로 씀 (없으면 다음 정류장 쪽) */
+KakaoView.prototype.steadyHd = function(me, tg){
+  var raw = me.hd, ok = me.spd != null && me.spd >= MAPZ.MOVE_SPD && raw != null && isFinite(raw);
+  if (ok){
+    if (this.hd == null) this.hd = raw;
+    else { var diff = ((raw - this.hd + 540) % 360) - 180; this.hd = (this.hd + diff * MAPZ.HD_SMOOTH + 360) % 360; }
+  }
+  if (this.hd != null) return this.hd;
+  return tg ? bearing(me.lat, me.lng, tg.lat, tg.lng) : (raw || 0);
 };
 KakaoView.prototype.redraw = function(){ if (this.last) this.update(this.last); };
 KakaoView.prototype.relayout = function(){ this.map.relayout(); };
