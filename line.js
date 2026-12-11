@@ -10,9 +10,10 @@
 
   var old = document.getElementById('__rlPanel'); if (old) old.remove();
   var box = document.createElement('div'); box.id = '__rlPanel';
-  box.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;width:380px;max-height:90vh;overflow:auto;background:#fff;color:#0F172A;border:2px solid #16427E;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);font:14px/1.5 "Malgun Gothic",sans-serif;padding:14px 16px';
+  box.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;width:380px;max-width:calc(100vw - 24px);box-sizing:border-box;max-height:90vh;overflow:auto;background:#fff;color:#0F172A;border:2px solid #16427E;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);font:14px/1.5 "Malgun Gothic",sans-serif;padding:14px 16px';
   document.body.appendChild(box);
-  function show(html) { box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:16px;color:#16427E">노선앱 경로선 보내기</b><button id="__rlX" style="border:0;background:none;font-size:20px;cursor:pointer">✕</button></div>' + html; box.querySelector('#__rlX').onclick = function () { box.remove(); }; }
+  function fitBox() { try { var r = box.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth; if (r.right > vw - 4) { box.style.right = 'auto'; box.style.left = Math.max(4, vw - r.width - 16) + 'px'; } } catch (e) {} }
+  function show(html) { setTimeout(fitBox, 0); box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:16px;color:#16427E">노선앱 경로선 보내기</b><button id="__rlX" style="border:0;background:none;font-size:20px;cursor:pointer">✕</button></div>' + html; box.querySelector('#__rlX').onclick = function () { box.remove(); }; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // 1) 경로 창 찾기 (이 화면 또는 안쪽 창)
@@ -29,7 +30,7 @@
   var pts = [];
   W.fastMarkers.forEach(function (m) { try { var p = m.getPosition(); pts.push([+p.lat().toFixed(6), +p.lng().toFixed(6)]); } catch (e) {} });
   var txt = W.document.body.innerText || '';
-  var uName = ((txt.match(/노선명\s*([^\n\t]+)/) || [])[1] || '').trim();
+  var uName = ((txt.match(/노선명\s*([^\n\t]+)/) || [])[1] || '').replace(/^[□■◇◆○●\s]+/, '').trim();
   var uDir = ((txt.match(/운행구분\s*([^\n\t]+)/) || [])[1] || '').trim();
   var uStart = ((txt.match(/출발시간\s*([0-9]{1,2}:[0-9]{2})/) || [])[1] || '').trim();
   // UVIS 정류장 (번호.이름[..] : N명) — 캠퍼스 안 지점은 뺌
@@ -49,7 +50,9 @@
   if (pts.length < 10) { show('<p>경로 점이 너무 적어요 (' + pts.length + '개). 다른 운행을 열어 주세요.</p>'); return; }
 
   function dist(a, b, c, d) { var R = 6371000, p = Math.PI / 180, x = (c - a) * p, y = (d - b) * p; var h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * p) * Math.cos(c * p) * Math.sin(y / 2) * Math.sin(y / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
-  var gap = 0; for (var g = 1; g < pts.length; g++) gap += dist(pts[g - 1][0], pts[g - 1][1], pts[g][0], pts[g][1]); gap = gap / (pts.length - 1);
+  // 점 간격: 고속도로 구간에 끌려가지 않게 가운데 값(중앙값)으로
+  var gaps = []; for (var g = 1; g < pts.length; g++) gaps.push(dist(pts[g - 1][0], pts[g - 1][1], pts[g][0], pts[g][1]));
+  gaps.sort(function (a, b) { return a - b; }); var gap = gaps[Math.floor(gaps.length / 2)] || 0;
 
   show('<p>경로 점 ' + pts.length + '개를 읽었어요. 노선 목록을 받는 중…</p>');
 
@@ -71,7 +74,7 @@
       return '<option value="' + i + '">' + esc(c.r.name + ' · ' + c.r.dir + (c.r.label ? ' ' + c.r.label : '')) + ' — 정류장 ' + c.on + '/' + c.r.stops.length + (lines[c.r.code] ? ' (경로선 있음)' : '') + '</option>';
     }).join('');
     var best = cands[0], needNew = !best || best.frac < 0.8 || (best.nm === 0 && best.frac < 1);
-    show('<div style="background:#F1F5F9;border-radius:8px;padding:8px 10px;margin-bottom:10px">UVIS: <b>' + esc(uName || '-') + '</b> · ' + esc(uDir || '-') + '<br>경로 점 ' + pts.length + '개 · 점 사이 평균 ' + Math.round(gap) + 'm</div>' +
+    show('<div style="background:#F1F5F9;border-radius:8px;padding:8px 10px;margin-bottom:10px">UVIS: <b>' + esc(uName || '-') + '</b> · ' + esc(uDir || '-') + '<br>경로 점 ' + pts.length + '개 · 점 사이 보통 ' + Math.round(gap) + 'm</div>' +
       (gap > 35 ? '<p style="color:#B45309;margin:0 0 8px">점 간격이 넓어요. 창 위의 <b>주기 5초</b>를 고른 뒤 다시 누르면 더 정확해요.</p>' : '') +
       '<label>노선 선택 (경로에 맞는 순서)<br><select id="__rlSel" style="width:100%;font-size:14px;padding:6px;margin-top:4px">' + opts + '</select></label>' +
       '<div id="__rlInfo" style="margin:10px 0"></div>' +
