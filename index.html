@@ -44,8 +44,6 @@ button{font-family:inherit;cursor:pointer}
 /* 지도 */
 #map,#fallback{position:absolute;inset:0;background:var(--map)}
 #fallback{display:block;width:100%;height:100%}
-html[data-theme=night] #map.kakao{filter:invert(1) hue-rotate(180deg) brightness(.95)}
-html[data-theme=night] #map.kakao .ov{filter:invert(1) hue-rotate(180deg)}
 .ov-stop{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 13px 'Noto Sans KR',sans-serif;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%)}
 .ov-stop.next{width:40px;height:40px;font-size:17px;border-width:4px}
 .ov-me{width:44px;height:44px;transform:translate(-50%,-50%)}
@@ -391,7 +389,12 @@ var T = { DWELL_MAX: 30000,
   NEAR: 300, FAR_CAUTION: 600, GAP: 3000, GAP_ANN: 2000,
   SLOW: 2.8, STOPPED: 0.8, HOLD: 2000,
   PASS_NEAR: 250, PASS_AWAY: 120, MISS_WAIT: 30000,
-  START_SNAP: 150, AUTO_START: 150, MAX_ACC: 60
+  START_SNAP: 150, AUTO_START: 150, MAX_ACC: 60,
+  OFF_AWAY: 300, OFF_HOLD: 20000, OFF_CLEAR: 150,   // 가장 가까웠던 거리보다 300m 넘게 멀어진 채 20초 → 경로 이탈
+  JUMP_AMBIG: 300,                                   // 뒤 정류장이 지금·직전 정류장과 300m 안이면 따라잡기 안 함 (되돌아오는 노선)
+  LATE_BACK: 3,                                      // 놓친 정류장 중 최근 3곳까지는 돌아와서 정차하면 '도착'으로 바꿈
+  TRACK_STEP: 15, TRACK_ACC: 30,                     // 운행 경로 기록: 15m마다, 정확도 30m 이내만
+  RESUME_MS: 60000                                   // 종료 뒤 [이어서 운행] 보이는 시간
 };
 
 /* ───────────── 도우미 ───────────── */
@@ -533,12 +536,65 @@ function loadRoutes(cb){
       save('routesCache', { at: Date.now(), routes: routes, campus: j.campus || null, dayOverrides: dayOverrides, regionOrder: regionOrder });
       dataInfo = '노선 ' + routes.length + '개 · ' + hhmm(Date.now()) + ' 받음';
       cb();
+      loadLines();
     })
     .catch(function(e){
       if (!cached){ dataInfo = '노선을 받지 못했어요. 인터넷 연결을 확인해 주세요.'; cb(); }
       else { dataInfo = '저장된 노선 사용 중 (새 노선 받기 실패) · ' + hhmm(cached.at); cb(); }
     });
 }
+/* ───────────── 경로선 (실제 운행 경로, 서버 '경로선' 탭) ───────────── */
+var LINES = load('linesCache', {}) || {}, LINE_MEMO = {};
+function loadLines(){
+  if (!CONFIG.SERVER_URL) return;
+  fetch(CONFIG.SERVER_URL + (CONFIG.SERVER_URL.indexOf('?') < 0 ? '?' : '&') + 'mode=lines', { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (j && j.ok && j.lines){ LINES = j.lines; LINE_MEMO = {}; save('linesCache', LINES); } })
+    .catch(function(){});
+}
+function routeLine(r){
+  var enc = r && LINES[r.code]; if (!enc) return null;
+  if (!LINE_MEMO[r.code]) { try { LINE_MEMO[r.code] = decodeLine(enc); } catch(e){ return null; } }
+  return LINE_MEMO[r.code];
+}
+/* 구글 폴리라인 인코딩 (소수 5자리 ≒ 1m) */
+function encodeLine(pts){
+  var out = '', pl = 0, pg = 0;
+  function enc(v){ v = v < 0 ? ~(v << 1) : (v << 1); var s = ''; while (v >= 0x20){ s += String.fromCharCode((0x20 | (v & 0x1f)) + 63); v >>= 5; } return s + String.fromCharCode(v + 63); }
+  pts.forEach(function(p){ var la = Math.round(p[0] * 1e5), lo = Math.round(p[1] * 1e5); out += enc(la - pl) + enc(lo - pg); pl = la; pg = lo; });
+  return out;
+}
+function decodeLine(str){
+  var i = 0, la = 0, lo = 0, out = [];
+  function nx(){ var b, sh = 0, r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 0x1f) << sh; sh += 5; } while (b >= 0x20); return (r & 1) ? ~(r >> 1) : (r >> 1); }
+  while (i < str.length){ la += nx(); lo += nx(); out.push([la / 1e5, lo / 1e5]); }
+  return out;
+}
+/* 첫 정류장에 가장 가까운 점 ~ 마지막 정류장에 가장 가까운 점만 남김 */
+function cutLine(pts, S){
+  if (!pts || pts.length < 2) return null;
+  function near(s, from){ var bi = from, bd = Infinity; for (var q = from; q < pts.length; q++){ var d = dist(s.lat, s.lng, pts[q][0], pts[q][1]); if (d < bd){ bd = d; bi = q; } } return [bi, bd]; }
+  var a = near(S[0], 0), b = near(S[S.length - 1], a[0]);
+  if (a[1] > 150 || b[1] > 150 || b[0] - a[0] < 2) return null;
+  return pts.slice(a[0], b[0] + 1);
+}
+function simplifyLine(pts, tol){   // 더글라스-포이커
+  if (pts.length < 3) return pts.slice();
+  var ky = 111320, kx = 111320 * Math.cos(pts[0][0] * Math.PI / 180), keep = new Array(pts.length), stack = [[0, pts.length - 1]];
+  keep[0] = keep[pts.length - 1] = true;
+  while (stack.length){
+    var se = stack.pop(), a = se[0], b = se[1], md = 0, mi = -1;
+    var ax = pts[a][1] * kx, ay = pts[a][0] * ky, bx = pts[b][1] * kx, by = pts[b][0] * ky, vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1;
+    for (var q = a + 1; q < b; q++){
+      var px = pts[q][1] * kx - ax, py = pts[q][0] * ky - ay, tt = Math.max(0, Math.min(1, (px * vx + py * vy) / L2));
+      var dx = px - vx * tt, dy = py - vy * tt, dd = Math.sqrt(dx * dx + dy * dy);
+      if (dd > md){ md = dd; mi = q; }
+    }
+    if (md > tol && mi > 0){ keep[mi] = true; stack.push([a, mi], [mi, b]); }
+  }
+  return pts.filter(function(_, q){ return keep[q]; });
+}
+function lineLen(pts){ var s = 0; for (var q = 1; q < pts.length; q++) s += dist(pts[q-1][0], pts[q-1][1], pts[q][0], pts[q][1]); return s; }
 var DIR_ORDER = { '출근': 0, '퇴근': 1, '셔틀': 2 };
 var COMPANY_ORDER = ['삼성전자', '삼성E&A'];
 
@@ -758,6 +814,54 @@ function Tracker(stops, startIndex, L){
 Tracker.prototype.reset = function(){
   this.annFar = false; this.annNear = false; this.annGap = false;
   this.entered = false; this.slowSince = 0; this.minDist = Infinity;
+  this.offSince = 0; this.offWarned = false;
+};
+/* 지금 정류장보다 뒤 정류장 중 반경 안에 들어온 첫 정류장 (없으면 -1) */
+Tracker.prototype.reachedLater = function(lat, lng){
+  for (var k = this.index + 1; k < this.stops.length; k++){
+    var s = this.stops[k];
+    if (dist(lat, lng, s.lat, s.lng) <= (s.radius || 80)) return k;
+  }
+  return -1;
+};
+/* 두 곳 이상 건너뛰어 따라잡아도 되는지: 그 정류장이 지금·직전 정류장과 가까우면(되돌아오는 노선) 안 함 */
+Tracker.prototype.canJump = function(j){
+  var sj = this.stops[j];
+  for (var k = Math.max(0, this.index - 1); k <= this.index && k < j; k++){
+    if (dist(sj.lat, sj.lng, this.stops[k].lat, this.stops[k].lng) < T.JUMP_AMBIG) return false;
+  }
+  return true;
+};
+Tracker.prototype.jumpAhead = function(j, t, curLogged){
+  var from = this.index;
+  for (var k = from; k < j; k++) if (!this.status[k]) this.status[k] = 2;
+  this.missPending = false; this.index = j; this.reset();
+  this.L.jumped(from, j, t, !!curLogged);
+};
+/* 놓친 정류장으로 돌아와 정차하면 '도착'으로 바꿈 */
+Tracker.prototype.checkLate = function(lat, lng, spd, t){
+  for (var k = Math.max(0, this.index - T.LATE_BACK); k < this.index; k++){
+    if (this.status[k] !== 2) continue;
+    var s = this.stops[k], d = dist(lat, lng, s.lat, s.lng);
+    if (d <= (s.radius || 80) && spd < T.SLOW){ this.status[k] = 1; this.at[k] = t; this.L.late(k, t, d); return; }
+  }
+};
+/* 경로 이탈: 가장 가까웠던 거리보다 OFF_AWAY 넘게 멀어진 상태가 OFF_HOLD 동안 이어짐 */
+Tracker.prototype.offCheck = function(d, t){
+  var away = d - this.minDist;
+  if (away >= T.OFF_AWAY){
+    if (!this.offSince) this.offSince = t;
+    if (!this.offWarned && t - this.offSince >= T.OFF_HOLD){ this.offWarned = true; this.L.offroute(this.index, d, t); }
+  } else {
+    this.offSince = 0;
+    if (this.offWarned && away < T.OFF_CLEAR){ this.offWarned = false; this.L.backOn(this.index); }
+  }
+};
+/* 기사님이 [이 정류장 건너뛰기]를 누름 */
+Tracker.prototype.skip = function(t){
+  if (this.done) return;
+  this.status[this.index] = 2; this.missPending = false; this.index++; this.reset();
+  if (this.index >= this.stops.length) this.finish(t); else this.L.continued(this.index, t);
 };
 Tracker.prototype.gapBefore = function(i){
   if (i <= 0) return 0;
@@ -775,12 +879,19 @@ Tracker.prototype.onFix = function(lat, lng, spd, t){
   var s = S[this.index], r = s.radius || 80;
   var d = dist(lat, lng, s.lat, s.lng);
   this.lastDist = d;
-  var nx = S[this.index + 1];
-  var reachedNext = nx && dist(lat, lng, nx.lat, nx.lng) <= (nx.radius || 80);
+  var jr = this.reachedLater(lat, lng);
+  var reachedNext = jr === this.index + 1;
 
   if (this.missPending){
     if (d <= r && spd < T.SLOW){ this.arrive(t, d, true); return; }
+    if (jr > this.index + 1 && this.canJump(jr)){ this.jumpAhead(jr, t, true); if (!this.done) this.onFix(lat, lng, spd, t); return; }
     if (t >= this.missDeadline || reachedNext){ this.continueAfterMiss(t); if (!this.done) this.onFix(lat, lng, spd, t); }
+    return;
+  }
+  this.checkLate(lat, lng, spd, t);
+  if (jr > this.index + 1 && !this.entered && this.canJump(jr)){
+    this.jumpAhead(jr, t, false);
+    if (!this.done) this.onFix(lat, lng, spd, t);
     return;
   }
   if (reachedNext && !this.entered){
@@ -815,6 +926,7 @@ Tracker.prototype.onFix = function(lat, lng, spd, t){
   } else {
     if (d < this.minDist) this.minDist = d;
     if (this.minDist <= T.PASS_NEAR && d >= this.minDist + T.PASS_AWAY) this.miss(t, d, '정차하지 않고 지나쳤습니다');
+    else this.offCheck(d, t);
   }
 };
 Tracker.prototype.continueAfterMiss = function(t){
@@ -977,8 +1089,15 @@ KakaoView.prototype.setFollow = function(f){
   $('followBtn').classList.toggle('hidden', f);
   if (!f) this.followTimer = setTimeout(function(){ self.setFollow(true); self.update(self.last); }, 10000);
 };
-KakaoView.prototype.setStops = function(stops){
+KakaoView.prototype.setStops = function(stops, line){
   var k = this.k, self = this;
+  this.rl = line && line.length > 1 ? line : null; this.rlLast = 0; this.ovKey = null;
+  if (this.rl){   // 정류장마다 경로선에서 가장 가까운 점 (앞에서부터 차례로)
+    var from = 0;
+    this.rlStop = stops.map(function(s){ var bi = from, bd = Infinity;
+      for (var q = from; q < self.rl.length; q++){ var dd = dist(s.lat, s.lng, self.rl[q][0], self.rl[q][1]); if (dd < bd){ bd = dd; bi = q; } }
+      from = bi; return bi; });
+  }
   this.stopOv.forEach(function(o){ o.setMap(null); }); this.stopOv = [];
   this.lines.forEach(function(l){ l.setMap(null); }); this.lines = [];
   this.stops = stops;
@@ -990,15 +1109,33 @@ KakaoView.prototype.setStops = function(stops){
   this.lineDone = new k.Polyline({ map: this.map, path: [], strokeWeight: 7, strokeColor: '#A9B0B8', strokeOpacity: 0.9 });
   this.lineTodo = new k.Polyline({ map: this.map, path: [], strokeWeight: 7, strokeColor: '#16427E', strokeOpacity: 0.9 });
   this.lines = [this.lineDone, this.lineTodo];
-  var b = new k.LatLngBounds(); stops.forEach(function(s){ b.extend(new k.LatLng(s.lat, s.lng)); });
+  this.fitAll(stops);
+};
+KakaoView.prototype.fitAll = function(stops){
+  var k = this.k, b = new k.LatLngBounds();
+  (stops || this.stops).forEach(function(s){ b.extend(new k.LatLng(s.lat, s.lng)); });
+  if (this.rl) this.rl.forEach(function(p, q){ if (q % 5 === 0) b.extend(new k.LatLng(p[0], p[1])); });
   this.map.setBounds(b, 40, 40, 40, 40);
+};
+/* 경로선에서 지금 어디까지 왔는지 (지나온 부분은 회색) */
+KakaoView.prototype.rlCut = function(st){
+  var rl = this.rl, S = this.stops;
+  if (st.wait) return 0;
+  if (st.done) return rl.length - 1;
+  var base = st.index > 0 ? this.rlStop[Math.min(st.index - 1, S.length - 1)] : 0;
+  if (st.me){
+    var lo = Math.max(0, Math.min(this.rlLast, base) - 5), hi = Math.min(rl.length, Math.max(this.rlLast, base) + 400), bi = -1, bd = Infinity;
+    for (var q = lo; q < hi; q++){ var dd = dist(st.me.lat, st.me.lng, rl[q][0], rl[q][1]); if (dd < bd){ bd = dd; bi = q; } }
+    if (bi >= 0 && bd < 60){ this.rlLast = bi; return bi; }
+  }
+  this.rlLast = base; return base;
 };
 KakaoView.prototype.update = function(st){
   if (!st) return; this.last = st;
   var k = this.k, S = this.stops; if (!S) return;
   var cs = getComputedStyle(document.documentElement);
   var night = curTheme === 'night';
-  // 밤에는 지도 전체를 반전하므로 정류장 표시는 원래 색 그대로 둠 (.ov가 다시 반전)
+  // 밤에도 지도는 밝은 그대로 (반전하지 않음)
   S.forEach(function(s, i){
     var el = this.stopOv[i].el, isNext = i === st.index && !st.done;
     var stt = st.status[i];
@@ -1012,11 +1149,17 @@ KakaoView.prototype.update = function(st){
     else { el.style.background = cs.getPropertyValue('--card'); el.style.color = cs.getPropertyValue('--text'); el.style.borderColor = cs.getPropertyValue('--route'); }
     this.stopOv[i].setZIndex(isNext ? 5 : 3);
   }, this);
-  var cut = Math.max(0, st.index - 1);
-  this.lineDone.setPath(S.slice(0, cut + 1).map(function(s){ return new k.LatLng(s.lat, s.lng); }));
-  var todo = S.slice(cut).map(function(s){ return new k.LatLng(s.lat, s.lng); });
-  if (st.me && !st.done) todo = [new k.LatLng(st.me.lat, st.me.lng)].concat(S.slice(st.index).map(function(s){ return new k.LatLng(s.lat, s.lng); }));
-  this.lineTodo.setPath(todo);
+  if (this.rl){   // 실제 운행 경로선이 있으면 그 선으로
+    var qc = this.rlCut(st), LL = function(p){ return new k.LatLng(p[0], p[1]); };
+    this.lineDone.setPath(this.rl.slice(0, qc + 1).map(LL));
+    this.lineTodo.setPath(this.rl.slice(qc).map(LL));
+  } else {
+    var cut = Math.max(0, st.index - 1);
+    this.lineDone.setPath(S.slice(0, cut + 1).map(function(s){ return new k.LatLng(s.lat, s.lng); }));
+    var todo = S.slice(cut).map(function(s){ return new k.LatLng(s.lat, s.lng); });
+    if (st.me && !st.done) todo = [new k.LatLng(st.me.lat, st.me.lng)].concat(S.slice(st.index).map(function(s){ return new k.LatLng(s.lat, s.lng); }));
+    this.lineTodo.setPath(todo);
+  }
   this.lineTodo.setOptions({ strokeColor: '#16427E' });
   if (st.me){
     if (!this.me){
@@ -1029,6 +1172,11 @@ KakaoView.prototype.update = function(st){
     this.me.el.querySelector('g').setAttribute('transform', 'rotate(' + Math.round(this.steadyHd(st.me, null)) + ' 22 22)');
   }
   if (!this.follow) return;
+  if (st.wait && st.overview){   // 대기 화면: 전체 경로
+    if (this.ovKey !== 'all'){ this.ovKey = 'all'; this.fitAll(); }
+    return;
+  }
+  this.ovKey = null;
   var tg = S[Math.min(st.index, S.length - 1)];
   if (!st.wait && st.me && !st.done){ this.follow2(st, tg); return; }
   var z = st.plan || zoomPlan(st.me, tg);
@@ -1044,7 +1192,7 @@ KakaoView.prototype.update = function(st){
 };
 /* 운행 중 지도: 거리에 따라 3단계 (바꾸기 쉽게 숫자를 모아 둠)
    level: 카카오 축척 단계 (3 ≒ 축척 50m, 4 ≒ 100m, 5 ≒ 250m, 6 ≒ 500m) */
-var MAPZ = { FAR: 5, MID: 4, NEAR: 3, MID_AT: 1000, NEAR_AT: 500, HYST: 1.2, ANIM: 700, AHEAD_FAR: 250, AHEAD_MID: 110, MOVE_SPD: 2, HD_SMOOTH: 0.35, STILL_M: 15 };
+var MAPZ = { FAR: 4, MID: 4, NEAR: 3, MID_AT: 1000, NEAR_AT: 500, HYST: 1.2, ANIM: 700, AHEAD_FAR: 150, AHEAD_MID: 110, MOVE_SPD: 2, HD_SMOOTH: 0.35, STILL_M: 15 };
 KakaoView.prototype.follow2 = function(st, tg){
   var k = this.k, me = st.me, d = dist(me.lat, me.lng, tg.lat, tg.lng), g = this.stage || 'far';
   if (st.dwell) g = 'near';
@@ -1090,7 +1238,7 @@ function CanvasView(cv){
   window.addEventListener('resize', function(){ self.redraw(); });
 }
 CanvasView.prototype.setFollow = function(){};
-CanvasView.prototype.setStops = function(stops){ this.stops = stops; this.redraw(); };
+CanvasView.prototype.setStops = function(stops, line){ this.stops = stops; this.redraw(); };
 CanvasView.prototype.update = function(st){ this.last = st; this.draw(); };
 CanvasView.prototype.redraw = function(){ this.draw(); };
 CanvasView.prototype.relayout = function(){ this.draw(); };
@@ -1210,26 +1358,24 @@ function hudTop(r, right, back){
   $('hudTop').innerHTML = (back ? '<button class="bk" id="backBtn" type="button" aria-label="노선 찾기로">‹</button>' : '<i class="dot"></i>') +
     '<span class="nm">' + esc(r.name) + ' · ' + esc(dirText(r)) + '</span>' + (right || '');
 }
-function renderRoad(d, alert){
-  var on = settings.view === 'road' && run && run.phase !== 'campus' && run.phase !== 'done';
-  $('viewBtn').classList.toggle('hidden', !run || run.phase === 'campus' || run.phase === 'done');
-  $('viewBtn').textContent = on ? '🗺 지도로 보기' : '⇡ 도로 그림';
-  var rv = $('roadv'); rv.classList.toggle('hidden', !on);
-  if (!on) return;
-  var r = isFinite(d) ? Math.max(0, Math.min(1, d / 800)) : 1;
-  rv.className = alert === 'near' ? 'near' : alert === 'miss' ? 'miss' : '';
-  if (!rv.firstChild) rv.innerHTML = '<div class="rd"></div><div class="ln"></div><div class="st"></div><div class="bus"></div>';
-  rv.querySelector('.st').textContent = Math.min(run.tr.index, run.route.stops.length - 1) + 1;
-  rv.querySelector('.bus').style.top = (alert === 'miss' ? 10 : 26 + r * 60) + '%';
+/* 도로 그림 보기는 없앰. #viewBtn은 대기 화면의 [전체 경로]/[내 위치] 전환에만 씀 */
+function renderRoad(){
+  $('roadv').classList.add('hidden');
+  if (!wait) $('viewBtn').classList.add('hidden');
 }
-$('viewBtn').addEventListener('click', function(){ settings.view = settings.view === 'road' ? 'map' : 'road'; save('settings', settings); renderDrive(); });
+$('viewBtn').addEventListener('click', function(){
+  if (!wait) return;
+  wait.overview = !wait.overview;
+  if (mapView) mapView.setFollow(true);
+  renderWait();
+});
 function openWait(r){
-  wait = { route: r, loc: null };
+  wait = { route: r, loc: null, overview: true };
   sim.on = !!settings.sim;
   $('simBadge').classList.toggle('hidden', !sim.on);
   showScreen('drive');
   mapView.setFollow(true);
-  mapView.setStops(r.stops);
+  mapView.setStops(r.stops, routeLine(r));
   renderWait();
   keepAwake(true);
   if (sim.on){ lastFix = null; sim.setup(r.stops, 0); }
@@ -1267,10 +1413,11 @@ function renderWait(){
   $('backBtn').onclick = backToSearch;
   $('startBtn').onclick = function(){ unlockAudio(); startRun(wait.loc ? wait.loc.index : 0, false); };
   $('naviWaitBtn').onclick = function(){ openNavi(S, 0); };
-  $('dirChip').classList.add('hidden'); $('viewBtn').classList.add('hidden'); $('roadv').classList.add('hidden');
+  $('dirChip').classList.add('hidden'); $('roadv').classList.add('hidden');
+  var vb = $('viewBtn'); vb.classList.remove('hidden'); vb.textContent = wait.overview ? '📍 내 위치' : '🗺 전체 경로';
   layoutHud();
   appState({ on: 1, alert: 'wait', idx: 0, n: S.length, name: r.name + ' · 대기 중', dist: wait.d0 != null ? fmtDistText(wait.d0) : '' });
-  if (mapView) mapView.update({ stops: S, index: 0, status: S.map(function(){ return 0; }), me: lastFix && lastFix.t > Date.now() - 60000 || sim.on ? lastFix : null, wait: true, plan: lastFix ? zoomPlan(lastFix, S[0]) : { mode: 'route' } });
+  if (mapView) mapView.update({ stops: S, index: 0, status: S.map(function(){ return 0; }), me: lastFix && lastFix.t > Date.now() - 60000 || sim.on ? lastFix : null, wait: true, overview: wait.overview, plan: lastFix ? zoomPlan(lastFix, S[0]) : { mode: 'route' } });
 }
 function backToSearch(){
   stopLocation(); keepAwake(false); appState({ on: 0 });
@@ -1295,10 +1442,11 @@ function flushLog(){
 }
 setInterval(flushLog, 30000);
 
-function startRun(fromIndex, auto){
+function startRun(fromIndex, auto, snap){
   var r = wait.route;
   wait = null;
-  run = { route: r, alertState: 'normal', startedAt: now(), resnap: false };
+  run = { route: r, alertState: 'normal', startedAt: now(), resnap: false, fromIndex: fromIndex, track: [], dirty: false };
+  keepAwake(true);
   run.tr = new Tracker(r.stops, fromIndex, {
     say: say,
     near: function(i){ buzz([250]); run.alertState = 'near'; },
@@ -1309,11 +1457,18 @@ function startRun(fromIndex, auto){
         setTimeout(function(){ if (run && run.naviOn && !run.tr.done) launchNavi(r.stops, run.tr.index); }, 3000);
       }
     },
-    missed: function(i, reason, t, d){ buzz([600, 200, 600, 200, 600]); logEv('놓침', i, d); run.alertState = 'miss'; if (APP) try { APP.toFront(); } catch(e){} },
-    continued: function(i){ run.alertState = 'normal'; persist();
-      /* 앱: 놓친 뒤 다음 정류장으로 넘어가면 내비도 거기서부터 다시 */
-      if (APP && run.naviOn && !run.tr.done) setTimeout(function(){ if (run && !run.tr.done) launchNavi(r.stops, run.tr.index); }, 800);
+    missed: function(i, reason, t, d){ buzz([600, 200, 600, 200, 600]); logEv('놓침', i, d); run.alertState = 'miss'; run.dirty = true; if (APP) try { APP.toFront(); } catch(e){} },
+    /* 놓친 뒤 다음 정류장으로 넘어가도 내비는 건드리지 않음 (내비가 알아서 길을 다시 잡음) */
+    continued: function(i){ run.alertState = 'normal'; persist(); },
+    late: function(k, t, d){ buzz([120, 80, 120]); logEv('도착(늦게)', k, d); run.dirty = true; say(spoken(r.stops[k].name) + ' 정류장 도착을 확인했습니다.', false); persist(); },
+    jumped: function(from, j, t, curLogged){
+      for (var k = from; k < j; k++) if (!(curLogged && k === from)) logEv('건너뜀', k);
+      run.alertState = 'normal'; run.dirty = true; buzz([300, 150, 300]); persist();
+      say((j - from) + '곳을 건너뛰었습니다. ' + (j + 1) + '번 ' + spoken(r.stops[j].name) + ' 정류장부터 이어서 안내합니다.', true);
     },
+    offroute: function(i, d, t){ buzz([600, 200, 600]); logEv('경로이탈', i, d); run.dirty = true;
+      say('경로를 벗어났습니다. ' + (i + 1) + '번 ' + spoken(r.stops[i].name) + ' 정류장까지 ' + fmtDistText(d) + '.', true); },
+    backOn: function(i){ logEv('경로복귀', i); },
     finished: function(t){
       if (run.campusPhase){ run.phase = 'campus'; logEv('캠퍼스로 이동', -1); renderDrive(); return; }
       logEv('운행종료', -1); setTimeout(finishRun, 1500);
@@ -1321,8 +1476,15 @@ function startRun(fromIndex, auto){
   });
   run.campusPhase = r.dir === '출근' && !!r.campus && CAMPUS.points.length > 0;
   if (run.campusPhase) run.tr.finishMsg = '마지막 정류장입니다. 캠퍼스로 이동하세요.';
-  logEv(auto ? '운행시작(자동)' : '운행시작', fromIndex);
-  if (auto) say(r.name + ' ' + dirText(r) + ' 노선 안내를 시작합니다.', false);
+  if (snap){   /* [이어서 운행]: 종료 전 상태 그대로 */
+    run.tr.status = snap.status.slice(); run.tr.at = snap.at.slice(); run.tr.index = snap.index;
+    run.startedAt = snap.startedAt; run.track = snap.track || []; run.fromIndex = snap.fromIndex; run.dirty = true;
+    if (snap.index >= r.stops.length){ run.tr.done = true; run.phase = run.campusPhase ? 'campus' : 'done'; }
+    logEv('이어서 운행', Math.min(snap.index, r.stops.length - 1));
+    say('이어서 안내합니다.', false);
+  } else logEv(auto ? '운행시작(자동)' : '운행시작', fromIndex);
+  if (snap) {}
+  else if (auto) say(r.name + ' ' + dirText(r) + ' 노선 안내를 시작합니다.', false);
   else if (fromIndex > 0) say((fromIndex + 1) + '번 ' + spoken(r.stops[fromIndex].name) + ' 정류장부터 안내합니다.', false);
   else say('안내를 시작합니다.', false);
   persist();
@@ -1337,6 +1499,7 @@ function persist(){
 function onRunFix(f){
   if (!run) return;
   var tr = run.tr;
+  recordTrack(f);
   if (run.resnap){
     run.resnap = false;
     var l = locate(run.route.stops, f.lat, f.lng);
@@ -1384,9 +1547,9 @@ function renderDrive(){
       '<div class="nx">' + (dn ? '출발하면 다음 · <b>' + esc(spoken(dn.name)) + '</b>' : '마지막 정류장이에요') + '</div>';
     $('panel').innerHTML = '';
     if (!$('naviBtn') || !$('endBtn')){
-      $('foot').innerHTML = '<button type="button" class="btn pri" id="naviBtn" data-next="">➤ 네비 연결</button><button type="button" class="btn hold backb" id="endBtn">종료<small>길게 누르기</small><i></i></button>';
+      $('foot').innerHTML = '<button type="button" class="btn pri" id="naviBtn" data-next="">➤ 네비 연결</button><button type="button" class="btn backb" id="endBtn">종료</button>';
       $('naviBtn').onclick = function(){ openNavi(S, run.tr.index); };
-      bindHold($('endBtn'), function(){ logEv('운행종료(직접)', -1); finishRun(); });
+      bindEnd($('endBtn'));
     }
     $('dirChip').classList.add('hidden');
     layoutHud(); renderRoad(0, 'normal');
@@ -1394,7 +1557,7 @@ function renderDrive(){
     if (mapView) mapView.update({ stops: S, index: di, status: tr.status, me: me, alert: 'normal', done: false, dwell: true });
     return;
   }
-  var alert = tr.missPending ? 'miss' : (run.alertState === 'near' ? 'near' : 'normal');
+  var alert = tr.missPending ? 'miss' : tr.offWarned ? 'off' : (run.alertState === 'near' ? 'near' : 'normal');
   var sign = $('sign'), h, nx = S[i + 1];
   hudTop(run.route, (s.caution ? '<span class="cau">주의</span>' : '') + '<span class="pg">' + (i + 1) + ' / ' + N + '</span>');
   var nxHtml = '<div class="nx">' + (nx ? '다음 · <b>' + esc(spoken(nx.name)) + '</b>' : '마지막 정류장이에요') + '</div>';
@@ -1403,6 +1566,10 @@ function renderDrive(){
     sign.className = 'sign hs miss';
     h = '<div class="lb">정류장을 지나쳤어요</div><div class="d">' + left + '<small>초</small></div><div class="n">' + nameHtml(s.name) + '</div>' +
       '<div class="s">' + (nx ? '뒤 다음 정류장 ' + esc(spoken(nx.name)) + '(으)로 넘어가요' : '뒤 운행을 마쳐요') + '</div>';
+  } else if (alert === 'off'){
+    sign.className = 'sign hs miss';
+    h = '<div class="lb">경로를 벗어났어요</div><div class="d">' + fmtDist(d) + '</div><div class="n">' + nameHtml(s.name) + '</div>' +
+      '<div class="s">내비 안내대로 돌아가거나, 이 정류장을 건너뛸 수 있어요</div>';
   } else if (alert === 'near'){
     sign.className = 'sign hs near';
     h = '<div class="lb">곧 도착</div><div class="d">' + fmtDist(d) + '</div><div class="n">' + nameHtml(s.name) + '</div>' +
@@ -1421,12 +1588,19 @@ function renderDrive(){
       '<button type="button" class="btn pri" id="contBtn" style="flex:1">다음 정류장<small>바로 계속</small></button>';
     $('goBackBtn').onclick = function(){ tr.goBack(); run.alertState = 'normal'; logEv('돌아가기', i); say('돌아가서 ' + spoken(s.name) + ' 정류장에 정차하세요.', true); renderDrive(); };
     $('contBtn').onclick = function(){ tr.continueAfterMiss(now()); run.alertState = 'normal'; renderDrive(); };
+  } else if (alert === 'off'){
+    if (!$('skipBtn')){
+      $('foot').innerHTML = '<button type="button" class="btn backb" id="skipBtn">건너뛰기<small>' + (i + 1) + '번 정류장</small></button>' +
+        '<button type="button" class="btn pri" id="naviBtn" data-next="off" style="flex:1">➤ 네비 연결<small>' + (i + 1) + '번 정류장으로</small></button>';
+      $('skipBtn').onclick = function(){ var k = run.tr.index; logEv('건너뜀(직접)', k); run.dirty = true; run.tr.skip(now()); run.alertState = 'normal'; renderDrive(); };
+      $('naviBtn').onclick = function(){ openNavi(S, run.tr.index); };
+    }
   } else if (!$('naviBtn') || !$('endBtn') || $('naviBtn').dataset.next !== String(nextBatch() ? tr.index : '')){
     var nb = nextBatch();
     $('foot').innerHTML = '<button type="button" class="btn pri" id="naviBtn" data-next="' + (nb ? tr.index : '') + '">' + (nb ? '➤ 다음 구간 길안내<small>' + (tr.index + 1) + '~' + Math.min(N, tr.index + 6) + '번 정류장</small>' : '➤ 네비 연결') + '</button>' +
-      '<button type="button" class="btn hold backb" id="endBtn">종료<small>길게 누르기</small><i></i></button>';
+      '<button type="button" class="btn backb" id="endBtn">종료</button>';
     $('naviBtn').onclick = function(){ openNavi(S, run.tr.index); };
-    bindHold($('endBtn'), function(){ logEv('운행종료(직접)', -1); finishRun(); });
+    bindEnd($('endBtn'));
   }
   // 먼 거리 방향 표시
   var chip = $('dirChip');
@@ -1451,9 +1625,9 @@ function renderCampus(){
     var CP = [['P1', 'P1 복지동', 37.0382219, 127.051648], ['P2', 'P2 주차타워', 37.0341576, 127.05269], ['P3', 'P3 승강장', 37.0316154, 127.055144], ['주차동', '주차동', 37.0354607, 127.050365]];
     $('foot').innerHTML = '<div style="width:100%;display:flex;flex-direction:column;gap:8px"><div class="camplb">캠퍼스 길안내 (필요할 때만)</div><div class="campgrid">' +
       CP.map(function(c, i){ return '<button type="button" class="btn" data-cp="' + i + '">' + c[0] + '</button>'; }).join('') + '</div>' +
-      '<button type="button" class="btn hold backb" id="endBtn" style="flex:none">⏹ 운행 종료<small>길게 누르기 · 캠퍼스에 들어오면 자동 종료</small><i></i></button></div><span id="campNavi" class="hidden"></span>';
+      '<button type="button" class="btn backb" id="endBtn" style="flex:none">⏹ 운행 종료<small>캠퍼스에 들어오면 자동으로 끝나요</small></button></div><span id="campNavi" class="hidden"></span>';
     $('foot').querySelectorAll('[data-cp]').forEach(function(btn){ btn.onclick = function(){ var c = CP[+btn.dataset.cp]; openNavi([{ name: c[1], lat: c[2], lng: c[3] }], 0); }; });
-    bindHold($('endBtn'), function(){ logEv('운행종료(직접)', -1); finishRun(); });
+    bindEnd($('endBtn'));
   }
   $('dirChip').classList.add('hidden'); renderRoad(d, 'normal');
   layoutHud();
@@ -1468,9 +1642,17 @@ function bindHold(el, fn){
   el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   el.addEventListener('click', function(){ if (!t || !el.classList.contains('on')) toast('종료하려면 길게 눌러 주세요', 1500); });
 }
-function finishRun(){
+/* 종료: 한 번 누르면 바로 끝 (끝 화면에서 1분 동안 [이어서 운행] 가능) */
+function bindEnd(el){
+  el.addEventListener('click', function(){ if (!run) return; logEv('운행종료(직접)', -1); finishRun(true); });
+}
+var resumeTimer = null;
+function finishRun(manual){
   if (!run) return;
   var tr = run.tr, S = run.route.stops;
+  var snap = manual === true && !(tr.done && run.phase === 'done') ? { route: run.route, index: tr.index, status: tr.status.slice(), at: tr.at.slice(),
+    startedAt: run.startedAt, track: run.track, fromIndex: run.fromIndex, until: Date.now() + T.RESUME_MS } : null;
+  if (!manual) sendTrack(run);
   stopLocation(); keepAwake(false); flushLog(); save('activeRun', null); appState({ on: 0 });
   var arr = tr.status.filter(function(x){ return x === 1; }).length;
   var mis = tr.status.filter(function(x){ return x === 2; }).length;
@@ -1480,9 +1662,47 @@ function finishRun(){
     '<div class="sum"><div class="srt">' + esc(run.route.name) + ' · ' + esc(dirText(run.route)) + '</div>' +
     '<div class="stats"><div><b>' + arr + '</b><span>도착</span></div><div class="' + (mis ? 'bad' : '') + '"><b>' + mis + '</b><span>놓침</span></div>' + (unk ? '<div><b>' + unk + '</b><span>확인 못함</span></div>' : '') + '</div>' +
     '<div class="stime">' + hhmm(run.startedAt) + ' ~ ' + hhmm(now()) + '</div>' + (list ? '<ul>' + list + '</ul>' : '') + '</div>' +
+    (snap ? '<button type="button" class="btn" id="resumeBtn" style="flex:none">↺ 이어서 운행<small>잘못 눌렀다면 · <span id="resumeLeft">60</span>초</small></button>' : '') +
     '<button type="button" class="btn pri" id="againBtn" style="flex:none">노선 찾기로</button>';
-  $('againBtn').onclick = function(){ run = null; showScreen('search'); renderSearch(); };
+  $('againBtn').onclick = function(){ clearInterval(resumeTimer); run = null; showScreen('search'); renderSearch(); };
+  clearInterval(resumeTimer);
+  if (snap){
+    $('resumeBtn').onclick = function(){ clearInterval(resumeTimer); resumeRun(snap); };
+    resumeTimer = setInterval(function(){
+      var left = Math.ceil((snap.until - Date.now()) / 1000), b = $('resumeBtn');
+      if (!b){ clearInterval(resumeTimer); return; }
+      if (left <= 0){ clearInterval(resumeTimer); b.remove(); return; }
+      $('resumeLeft').textContent = left;
+    }, 1000);
+  }
   showScreen('done');
+}
+function resumeRun(snap){
+  var r = snap.route;
+  unlockAudio();
+  wait = { route: r }; showScreen('drive'); mapView.setFollow(true); mapView.setStops(r.stops, routeLine(r));
+  startRun(Math.min(snap.index, r.stops.length - 1), false, snap);
+}
+
+/* ───────────── 운행 경로 기록 → 경로선 ───────────── */
+function recordTrack(f){
+  if (!run || sim.on || !f || (f.acc != null && f.acc > T.TRACK_ACC)) return;
+  var tk = run.track, last = tk[tk.length - 1];
+  if (last && dist(last[0], last[1], f.lat, f.lng) < T.TRACK_STEP) return;
+  if (tk.length < 8000) tk.push([+f.lat.toFixed(6), +f.lng.toFixed(6)]);
+}
+/* 깨끗한 운행(처음부터 모든 정류장 순서대로 도착, 이탈·놓침 없음)이면 경로선으로 보냄 — 서버는 그 노선 경로선이 없을 때만 저장 */
+function sendTrack(rn){
+  try {
+    if (!rn || sim.on || rn.dirty || rn.fromIndex !== 0 || !CONFIG.SERVER_URL) return;
+    var r = rn.route, S = r.stops;
+    if (LINES[r.code] || !rn.tr.status.every(function(x){ return x === 1; })) return;
+    var pts = cutLine(rn.track, S);
+    if (!pts || pts.length < 10) return;
+    var simp = simplifyLine(pts, 4), km = lineLen(simp) / 1000;
+    var body = JSON.stringify({ mode: 'track', code: r.code, name: r.name, dir: r.dir, line: encodeLine(simp), n: simp.length, km: Math.round(km * 10) / 10 });
+    fetch(CONFIG.SERVER_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body }).catch(function(){});
+  } catch(e){}
 }
 
 /* ───────────── 내비 열기 ───────────── */
@@ -1545,7 +1765,7 @@ document.addEventListener('visibilitychange', function(){
 window.__appBack = function(){
   if ($('sheetRoot').innerHTML){ closeSheet(); return 'handled'; }
   if (!$('done').classList.contains('hidden')){ if ($('againBtn')) $('againBtn').click(); return 'handled'; }
-  if (run){ toast('운행을 마치려면 [종료]를 길게 누르세요', 2500); return 'handled'; }
+  if (run){ toast('운행을 마치려면 [종료]를 누르세요', 2500); return 'handled'; }
   if (wait){ backToSearch(); return 'handled'; }
   if (ui.q || ui.view !== 'home'){ $('backHome').click(); return 'handled'; }
   return 'no';
@@ -1653,7 +1873,7 @@ initMap(function(){
           '<div class="foot" style="position:static"><button type="button" class="btn pri" id="resume">이어하기</button><button type="button" class="btn" id="noResume">아니요</button></div>', function(root){
             root.querySelector('#resume').onclick = function(){
               closeSheet(); unlockAudio(); sim.on = false;
-              wait = { route: r }; showScreen('drive'); mapView.setFollow(true); mapView.setStops(r.stops); keepAwake(true);
+              wait = { route: r }; showScreen('drive'); mapView.setFollow(true); mapView.setStops(r.stops, routeLine(r)); keepAwake(true);
               startRun(Math.min(ar.index, r.stops.length - 1), false);
               (ar.status || []).forEach(function(v, i){ if (i < run.tr.index && v) run.tr.status[i] = v; });
               run.resnap = true;
